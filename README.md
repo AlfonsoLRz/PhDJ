@@ -7,17 +7,15 @@
 
 It is a web page served by your own PC. The iPad needs no app, and there is no account or cloud service behind it. It works from Safari 13.4, so tablets that no longer get updates are welcome.
 
-- 🚀 **Apps.** Pin what you use. Tap to bring an open app to the front or to start a closed one. *Overleaf is always one tap away, and so is the regret.*
-- 🎚️ **Desktops, music and volume** in the top bar. *Drop the bass, not the baseline.* It also shows whether the sound comes out of your headphones or your speakers, *before the whole lab finds out what you listen to.*
-- 📬 **Gmail**, read-only. Tap a message to open it on the PC. *See "We regret to inform you" in real time, from the comfort of your own desk.*
-- 📌 **Google Calendar**, read-only, as sticky notes. *Every meeting that could have been an email, now in three colours.*
-- ✅ **Tasks.** Write them on the PC and tick them off on the iPad. A ticked task goes away after half an hour, unless you untick it. *That is how long it takes to remember that "final version" was not the final version.*
-- 🍅 **Focus timer.** 25 minutes of deep work, or 240 if the deadline is tonight. It can be paused. *The deadline cannot.*
-- 🌦️ **Weather.** *Finally know whether it will pour when you leave after your 12-hour day. Windows in the lab are for people with tenure.*
-- 📈 **CPU, GPU and memory use.** Check that your experiment is still running, or that it never was. *At least somebody here is working at 100%.*
-- 🕐 **Clock.** For telling the time, *and for wondering where your thirties went.*
-- 🧩 **Your layout.** Hold a widget and drag it. Pull an edge to resize. *The only layout you will change today without breaking the references.*
-- 🔒 **Locks with Windows.** While the PC is locked, the iPad gets no data and its buttons do nothing. *Your secrets are safe, including how many browser tabs you have open.*
+- 🚀 **Apps and desktops**, one tap away
+- 🎚️ **Music and volume.** *Drop the bass, not the baseline*
+- 📬 **Gmail and Calendar.** *"We regret to inform you", in real time*
+- ✅ **Tasks**, written on the PC and ticked off on the iPad
+- 🍅 **Focus timer.** *You can pause it. Not the deadline*
+- 🌦️ **Weather.** *Will it pour after your 12-hour day?*
+- 📈 **CPU, GPU and memory.** *At least somebody is working at 100%*
+- 🧩 **Your layout.** Hold, drag, resize
+- 🔒 **Locks with Windows**, so nobody else gets to play
 
 | Edit by hand | Locked with the PC |
 |---|---|
@@ -153,6 +151,8 @@ A university or company account may need approval from its administrator. To und
 
 - **Apps.** Dots mark open windows, and the green mark is the active one. With several windows you choose from a list. Hold an app, or right-click it, to see its windows, open another, pin or unpin. **+** pins anything from the Start menu. Store apps without a shortcut may be missing.
 - **Sound.** Tap or drag anywhere on the volume bar. Under it is the device the sound comes out of now, in green for headphones and in yellow for anything else. Windows takes some Bluetooth speakers for headphones, so trust the name over the colour.
+- **Mail and events** are read-only. Tap one to open it on the PC.
+- **Tasks.** A ticked task goes away after half an hour, unless you untick it.
 - **Layout.** Hold any widget for half a second and keep dragging, or choose **Edit layout** in the menu. Drop it on free space to move it, or on another widget to swap them. Tap a free cell to add a widget. Changes save themselves and **Undo** goes back. Landscape and portrait have separate layouts.
 - **Focus.** Tap the time to choose from 1 to 240 minutes. Pause and resume with the round button. A countdown does not survive reloading the page.
 - **Weather.** Tap the card to choose a city. The search and the coordinates go to [Open-Meteo](https://open-meteo.com/).
