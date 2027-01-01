@@ -1,6 +1,6 @@
 <p align="center"><img src="frontend/public/phdj-192.png" width="96" alt=""></p>
 <h1 align="center">PhDJ</h1>
-<p align="center"><b>Your research mixing desk. 😎</b></p>
+<p align="center"><b>Your research mixing desk 😎</b></p>
 <p align="center">Apps, desktops, music, mail and tasks of your Windows PC, all on that old iPad you had in a drawer.</p>
 
 ![The dashboard on an iPad](docs/dashboard.png)
