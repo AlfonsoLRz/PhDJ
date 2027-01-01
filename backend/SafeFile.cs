@@ -1,6 +1,6 @@
 static class SafeFile
 {
-    /// Where DjResearch keeps its data. DECK_DATA points tests at a throwaway folder.
+    /// Where PhDJ keeps its data. DECK_DATA points tests at a throwaway folder.
     public static readonly string Folder = Directory.CreateDirectory(Environment.GetEnvironmentVariable("DECK_DATA")
         ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Deck")).FullName;
 

@@ -84,7 +84,7 @@ export function Deck() {
           </div>
         </Sheet>
       )}
-      {updateReady && <button className="update-ready" onClick={() => location.reload()}><RotateCcw />Update DjResearch</button>}
+      {updateReady && <button className="update-ready" onClick={() => location.reload()}><RotateCcw />Update PhDJ</button>}
       {message && <output>{message}</output>}
       {locked && <LockScreen wallpaper={wallpaper.url} online={online} />}
     </main>

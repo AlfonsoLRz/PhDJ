@@ -17,8 +17,8 @@ export function PairScreen() {
   }
   return (
     <main className="pair">
-      <img src="/djresearch-180.png" alt="" />
-      <h1>Pair with DjResearch</h1>
+      <img src="/phdj-180.png" alt="" />
+      <h1>Pair with PhDJ</h1>
       {match ? (
         <>
           <h1 className="code">{match}</h1>
@@ -57,7 +57,7 @@ export function PairSheet({ back, close, tell }: { back: () => void; close: () =
   }, [])
   return (
     <Sheet title="Pair device" close={close}>
-      {offer && !offer.remote && <p>Local mode. Start DjResearch with the private sharing script to connect your iPad.</p>}
+      {offer && !offer.remote && <p>Local mode. Start PhDJ with the private sharing script to connect your iPad.</p>}
       {offer?.remote && (
         <>
           <QRCodeSVG value={"https://" + offer.remote} marginSize={3} />

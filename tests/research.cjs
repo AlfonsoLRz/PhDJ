@@ -1,7 +1,7 @@
 // Mail banners, settings, weather and pairing screens against a fake companion.
 const assert = require('node:assert/strict')
 const { open, mail, forecast, city } = require('./mock.cjs')
-const picture = require('node:path').join(__dirname, '../frontend/public/djresearch-32.png')
+const picture = require('node:path').join(__dirname, '../frontend/public/phdj-32.png')
 
 async function desk(browser) {
   const inbox = mail.slice(0, 3).map((m) => ({ ...m }))
@@ -54,7 +54,7 @@ async function pairing(browser) {
     p.route('**/admin/approve', (r) => r.fulfill({ status: r.request().postDataJSON().code === '654321' ? 200 : 400 }))
   } } })
   try {
-    await page.getByText('Pair with DjResearch').waitFor()
+    await page.getByText('Pair with PhDJ').waitFor()
     await page.getByLabel('Code').fill('000000')
     await page.getByRole('button', { name: 'Connect' }).click()
     await page.getByRole('alert').waitFor()

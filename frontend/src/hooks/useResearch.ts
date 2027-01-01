@@ -130,7 +130,7 @@ export function useResearch(online: boolean, tell: (message: string) => void) {
   async function disconnect() {
     if (!(await fetch("/admin/google/disconnect", { method: "POST" })).ok) return
     setData(blank)
-    notice("Google credentials removed from DjResearch.")
+    notice("Google credentials removed from PhDJ.")
   }
   function toggleQuiet() {
     silence(!quiet)

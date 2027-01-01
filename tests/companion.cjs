@@ -1,5 +1,5 @@
 // The real backend on a throwaway data folder: pairing, the Windows lock and the task list.
-// Stop DjResearch first. Launches nothing, and never reads or changes your own settings.
+// Stop PhDJ first. Launches nothing, and never reads or changes your own settings.
 // DECK_BUILD points to another backend build folder.
 const assert = require('node:assert/strict')
 const { spawn } = require('node:child_process')
@@ -80,7 +80,7 @@ async function start() {
 const stop = () => new Promise((done) => { if (!server || server.exitCode !== null) return done(); server.on('exit', done); server.kill() })
 
 ;(async () => {
-  if (await call('/api/apps', { pc: true }).then(() => true, () => false)) throw Error('Stop DjResearch first: scripts/stop-local.ps1')
+  if (await call('/api/apps', { pc: true }).then(() => true, () => false)) throw Error('Stop PhDJ first: scripts/stop-local.ps1')
   await start()
   try {
     // Pairing needs the code and an approval on the PC.

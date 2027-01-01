@@ -7,5 +7,5 @@ wwwroot/
 *.log
 *.png
 .data/
-!frontend/public/djresearch*.png
+!frontend/public/phdj*.png
 !docs/*.png

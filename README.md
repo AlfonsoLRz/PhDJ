@@ -1,5 +1,5 @@
-<p align="center"><img src="frontend/public/djresearch-192.png" width="96" alt=""></p>
-<h1 align="center">DjResearch</h1>
+<p align="center"><img src="frontend/public/phdj-192.png" width="96" alt=""></p>
+<h1 align="center">PhDJ</h1>
 <p align="center"><b>Your research mixing desk. 😎</b></p>
 <p align="center">Apps, desktops, music, mail and tasks of your Windows PC, all on that old iPad you had in a drawer.</p>
 
@@ -36,8 +36,8 @@ You need Windows 10 version 2004 or later, and about ten minutes.
 3. **Get the code and start it.** The first start builds everything and takes a few minutes.
 
    ```powershell
-   git clone https://github.com/AlfonsoLRz/djresearch.git
-   cd djresearch
+   git clone https://github.com/AlfonsoLRz/PhDJ.git
+   cd PhDJ
    powershell -NoProfile -File scripts/start.ps1
    ```
 
@@ -73,7 +73,7 @@ powershell -NoProfile -File scripts/start.ps1 -Wifi
 
 1. Install it on the PC and on the iPad, and sign in to the same account on both.
 2. In its admin console, turn on **MagicDNS** and **HTTPS Certificates**.
-3. With DjResearch stopped, run this and keep the window open:
+3. With PhDJ stopped, run this and keep the window open:
 
    ```powershell
    powershell -NoProfile -File scripts/start.ps1 -Share
@@ -106,7 +106,7 @@ To keep the iPad on this page only, use **Guided Access**, under **Accessibility
 powershell -NoProfile -File scripts/autostart.ps1 -Install
 ```
 
-DjResearch then starts hidden when you sign in, and again if it ever stops. This also trusts the Wi-Fi you are on. On any other network only the PC itself can open the dashboard, until you trust it too.
+PhDJ then starts hidden when you sign in, and again if it ever stops. This also trusts the Wi-Fi you are on. On any other network only the PC itself can open the dashboard, until you trust it too.
 
 | Command | What it does |
 |---|---|
@@ -148,7 +148,7 @@ A university or company account may need approval from its administrator. To und
 - **Weather.** Tap the card to choose a city. The search and the coordinates go to [Open-Meteo](https://open-meteo.com/).
 - **System.** Orange means 90% or more. A dash means Windows gives no reading.
 - **Menu.** Tap the logo for mail banners, background, Google and devices.
-- After an upgrade, tap **Update DjResearch** when it appears.
+- After an upgrade, tap **Update PhDJ** when it appears.
 
 ## Security
 
@@ -189,7 +189,7 @@ The dashboard has to work in Safari 13.4. Avoid container units, `:has()`, `dvh`
 
 | Command | Checks |
 |---|---|
-| `node tests/companion.cjs` | Pairing, Windows lock and tasks, on a throwaway data folder. Stop DjResearch first |
+| `node tests/companion.cjs` | Pairing, Windows lock and tasks, on a throwaway data folder. Stop PhDJ first |
 | `node tests/wifi.cjs` | Pairing over Wi-Fi. Adds a test device and removes it |
 | `node tests/focus.cjs`, `tests/desktops.cjs`, `tests/smoke.cjs` | Windows, desktops and launching, on your real session |
 | `node tests/pair.cjs` | Pairing limits. **Removes every paired device**, so start the backend with `DECK_DATA` set to an empty folder and `DECK_HOST=deck.test` |

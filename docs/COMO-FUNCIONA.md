@@ -1,4 +1,4 @@
-# Cómo funciona DjResearch
+# Cómo funciona PhDJ
 
 El iPad no ejecuta nada especial. Abre una página web que le sirve tu propio PC, y esa página está conectada en directo con un programa que sabe manejar Windows.
 

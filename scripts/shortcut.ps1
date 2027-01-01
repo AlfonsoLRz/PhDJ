@@ -1,8 +1,8 @@
-# Puts a DjResearch icon on the Windows desktop. It opens the dashboard in its own window, without tabs.
+# Puts a PhDJ icon on the Windows desktop. It opens the dashboard in its own window, without tabs.
 #   -Remove  delete the icon
 param([switch]$Remove)
 $ErrorActionPreference='Stop'
-$link=Join-Path ([Environment]::GetFolderPath('Desktop')) 'DjResearch.lnk'
+$link=Join-Path ([Environment]::GetFolderPath('Desktop')) 'PhDJ.lnk'
 if($Remove){
     if(Test-Path $link){Remove-Item $link}
     Write-Host 'Icon removed.';return
@@ -15,7 +15,7 @@ if(!$browser){throw "Could not find $name"}
 $shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut($link)
 $shortcut.TargetPath=$browser.Trim('"')
 $shortcut.Arguments='--app=http://127.0.0.1:5180'
-$shortcut.IconLocation=(Resolve-Path "$PSScriptRoot\djresearch.ico").Path
-$shortcut.Description='DjResearch dashboard'
+$shortcut.IconLocation=(Resolve-Path "$PSScriptRoot\phdj.ico").Path
+$shortcut.Description='PhDJ dashboard'
 $shortcut.Save()
 Write-Host "Icon created: $link ($name)"

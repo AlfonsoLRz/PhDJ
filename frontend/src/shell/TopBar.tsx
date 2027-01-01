@@ -121,7 +121,7 @@ export function TopBar({ state, online, act, quiet, awake, menuOpen, openMenu }:
   return (
     <header className="topbar">
       <button className="logo" aria-label="Menu" aria-expanded={menuOpen} onClick={(e) => openMenu(e.currentTarget)}>
-        <img alt="" src="/djresearch-64.png" />
+        <img alt="" src="/phdj-64.png" />
       </button>
       <Now />
       {late && <span className="status-pill" role="status">Looking for your PC…</span>}

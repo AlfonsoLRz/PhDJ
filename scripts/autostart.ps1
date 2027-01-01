@@ -1,4 +1,4 @@
-# Keeps DjResearch running while you are signed in.
+# Keeps PhDJ running while you are signed in.
 #   -Install  start with Windows and trust the current Wi-Fi network
 #   -Trust    also open to the iPad on the current Wi-Fi network
 #   -Forget   stop trusting the current Wi-Fi network
@@ -9,7 +9,7 @@ $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot\..").Path
 $data=Join-Path $env:LOCALAPPDATA 'Deck'
 $trusted=Join-Path $data 'trusted-networks.json'
-$link=Join-Path ([Environment]::GetFolderPath('Startup')) 'DjResearch.lnk'
+$link=Join-Path ([Environment]::GetFolderPath('Startup')) 'PhDJ.lnk'
 $launch="-NoProfile -WindowStyle Hidden -File `"$PSCommandPath`""
 New-Item -ItemType Directory -Force $data | Out-Null
 
@@ -42,7 +42,7 @@ if($Forget){
 }
 if($Remove){
     if(Test-Path $link){Remove-Item $link}
-    Write-Host 'DjResearch no longer starts with Windows. Use stop-local.ps1 to stop it now.';return
+    Write-Host 'PhDJ no longer starts with Windows. Use stop-local.ps1 to stop it now.';return
 }
 if($Install){
     Add-Current
@@ -52,12 +52,12 @@ if($Install){
     $shortcut.Arguments=$launch
     $shortcut.WorkingDirectory=$root
     $shortcut.WindowStyle=7
-    $shortcut.Description='DjResearch dashboard'
+    $shortcut.Description='PhDJ dashboard'
     $shortcut.Save()
     Write-Host "Starts with Windows: $link";return
 }
 
-$single=New-Object Threading.Mutex($false,'Local\DjResearchAutostart')
+$single=New-Object Threading.Mutex($false,'Local\PhDJAutostart')
 try{if(!$single.WaitOne(0)){return}}catch [Threading.AbandonedMutexException]{}
 function Write-Log($text){
     $log=Join-Path $data 'autostart.log'
