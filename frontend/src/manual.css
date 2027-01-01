@@ -10,7 +10,8 @@
 .pins button:hover{background:#41414b}
 .pins img{position:absolute;width:34px;height:34px;object-fit:contain}
 .pins button:has(img:not([hidden])) span{visibility:hidden}
-.dashboard .slot .duration{height:min(56cqw,89cqh);min-height:0;min-width:0;overflow:visible}
+/* Safari 15 drops cqw/cqh, which collapsed the ring to 0x0. Keep a viewport fallback first. */
+.dashboard .slot .duration{width:min(150px,22vh);height:min(150px,22vh);width:min(56cqw,89cqh);height:min(56cqw,89cqh);min-height:0;min-width:0;overflow:visible}
 .ring text{font-family:system-ui,sans-serif;letter-spacing:-.025em;-webkit-text-size-adjust:none}
 .dashboard .slot .agenda{justify-content:flex-start;align-items:center;overflow:auto;gap:12px;padding:0 12px;scroll-snap-type:x proximity;scrollbar-width:thin}
 .dashboard .agenda .paper{box-sizing:border-box;flex:1 0 148px;height:80%;min-height:112px;max-height:264px;max-width:320px;justify-content:center;align-items:stretch;gap:5px;padding:0;border:0;scroll-snap-align:center;white-space:normal}
