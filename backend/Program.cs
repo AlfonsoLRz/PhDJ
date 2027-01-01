@@ -171,7 +171,7 @@ class Controller
     DateTime expires;
     public Controller()
     {
-        if (File.Exists(file) && JsonSerializer.Deserialize<Settings>(File.ReadAllText(file)) is { } s)
+        if (Load() is { } s)
         {
             Favorites = s.Favorites;
             if (s.Expiry != null) foreach (var item in s.Expiry)
@@ -180,12 +180,24 @@ class Controller
                 if(devices.ContainsKey(entry.Key))profiles[entry.Key]=entry.Value;
         }
     }
+    Settings? Load()
+    {
+        if (!File.Exists(file)) return null;
+        try { return JsonSerializer.Deserialize<Settings>(File.ReadAllText(file)); }
+        catch (JsonException)
+        {
+            // Start clean and keep the unreadable file. Devices have to pair again.
+            var aside = Path.Combine(dir, "settings.damaged.json");
+            File.Move(file, aside, true);
+            Console.WriteLine("Settings were damaged, so pinned apps and paired devices start empty. Old file: " + aside);
+            return null;
+        }
+    }
     public void Save()
     {
         lock (devices)
         {
-            File.WriteAllText(file + ".new", JsonSerializer.Serialize(new Settings(Favorites, [], devices, profiles)));
-            File.Move(file + ".new", file, true);
+            SafeFile.Write(file, JsonSerializer.SerializeToUtf8Bytes(new Settings(Favorites, [], devices, profiles)));
         }
     }
     public string Code()

@@ -13,11 +13,11 @@ sealed class GoogleStore : IDataStore
     public bool Exists => File.Exists(file);
     public Task ClearAsync(){ File.Delete(file); return Task.CompletedTask; }
     public Task DeleteAsync<T>(string key)=>ClearAsync();
-    public async Task StoreAsync<T>(string key,T value){
+    public Task StoreAsync<T>(string key,T value){
         var json=Newtonsoft.Json.JsonConvert.SerializeObject(value);
         var bytes=ProtectedData.Protect(System.Text.Encoding.UTF8.GetBytes(json),null,DataProtectionScope.CurrentUser);
-        await File.WriteAllBytesAsync(file+".tmp",bytes);
-        File.Move(file+".tmp",file,true);
+        SafeFile.Write(file,bytes);
+        return Task.CompletedTask;
     }
     public async Task<T> GetAsync<T>(string key){
         if(!Exists)return default!;
@@ -64,7 +64,7 @@ sealed class Research
             await store.ClearAsync();
             user=null;account=null;
             Current=new("connecting",[],[]);
-            File.WriteAllBytes(config,ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(client),null,DataProtectionScope.CurrentUser));
+            SafeFile.Write(config,ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(client),null,DataProtectionScope.CurrentUser));
             user=await GoogleWebAuthorizationBroker.AuthorizeAsync(Init(client),scopes,"desk",true,timeout.Token,store);
             Current=new("loading",[],[]);
         } catch { Current=new("offline",[],[]);throw; }
