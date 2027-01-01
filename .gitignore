@@ -7,3 +7,4 @@ wwwroot/
 *.log
 *.png
 .data/
+!frontend/public/djresearch*.png

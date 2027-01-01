@@ -1,4 +1,4 @@
-const {chromium}=require('../frontend/node_modules/playwright')
+﻿const {chromium}=require('../frontend/node_modules/playwright')
 const assert=require('node:assert/strict')
 const tls=require('node:tls')
 ;(async()=>{
@@ -50,9 +50,10 @@ const tls=require('node:tls')
  await row.getByText('● Connected').waitFor()
  pc.once('dialog',dialog=>dialog.message().includes(id)?dialog.accept():dialog.dismiss())
  await row.getByText('Remove').click()
- await tablet.getByText('Pair with Deck').waitFor()
+ await tablet.getByText('Pair with DjResearch').waitFor()
  assert.equal(await status('/api/state'),401)
  assert.deepEqual(await ids(),before)
  console.log('Wi-Fi pairing, approval, reload and live revocation passed')
  }finally{await b.close()}
 })()
+

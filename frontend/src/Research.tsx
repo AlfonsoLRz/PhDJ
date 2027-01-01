@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from "react"
+﻿import React,{useEffect,useRef,useState} from "react"
 import {Bell,BellOff,CalendarDays,Mail,Settings,X} from "lucide-react"
 type Message={sender:string,subject:string,time:number,unread:boolean}
 type Data={status:string,mail:Message[],events:{id:string,title:string,start:string}[],mailError:boolean,calendarError:boolean}
@@ -109,7 +109,7 @@ export function useResearch(online:boolean,tell:Notify){
   <p>Enable Gmail and Calendar APIs in Google Cloud. Choose your Desktop OAuth client JSON to sign in.</p>
   <label>Google client JSON<input type="file" accept=".json" disabled={busy} onChange={e=>{const file=e.target.files?.[0];if(file)connect(file);e.target.value=""}}/></label>
   {data.status!=="offline"&&<button disabled={busy} onClick={async()=>{
-    if((await fetch("/admin/google/disconnect",{method:"POST"})).ok){set(blank);notice("Google credentials removed from Deck.")}
+    if((await fetch("/admin/google/disconnect",{method:"POST"})).ok){set(blank);notice("Google credentials removed from DjResearch.")}
   }}>Disconnect Google</button>}</>:<p>Connect or remove Google in Desk settings on the PC.</p>}
   {data.status==="error"&&<p>Reconnect Google on the PC.</p>}
   <p role="status">{info}</p>
@@ -131,3 +131,4 @@ export function Previews({type,data,act}:{type:"mail"|"calendar",data:Data,act:(
    </div>):linked?"Inbox empty":"Connect Gmail in PC settings"}
  </button>
 }
+

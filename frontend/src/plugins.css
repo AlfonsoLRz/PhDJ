@@ -94,3 +94,4 @@
 .pluginRow{flex-wrap:wrap}
 .pluginRow b{flex-basis:100%}
 }
+.dashboard>header button.apps-toggle{padding:0;background:#101013;overflow:hidden;border:1px solid #ffffff20}.dashboard>header .apps-toggle img{width:48px;height:48px}

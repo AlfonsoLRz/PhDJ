@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { HubConnectionBuilder } from "@microsoft/signalr";
 import { QRCodeSVG } from "qrcode.react";
 import {
-  Layers,
+
   TabletSmartphone,
   Plus,
   Volume2,
@@ -255,8 +255,8 @@ function Deck() {
   if (needs)
     return (
       <main>
-        <Layers size={48} />
-        <h1>Pair with Deck</h1>
+        <img src="/djresearch-180.png" style={{width:88,borderRadius:20}} alt=""/>
+        <h1>Pair with DjResearch</h1>
         {match ? <><h1>{match}</h1><p>Approve this number on your PC within two minutes.</p>
         <button onClick={()=>{setMatch("");input("")}}>Start over</button></> : <>
         <p>Enter the six digits shown on your PC.</p>
@@ -319,13 +319,13 @@ function Deck() {
       {layout.editor}
       {updateReady && (
         <button className="update-ready" onClick={() => location.reload()}>
-          <RotateCcw /> Update Deck
+          <RotateCcw /> Update DjResearch
         </button>
       )}
       <header>
-        <button className="apps-toggle" title="Running apps" aria-label="Running apps" onClick={()=>show("Running apps")}><Layers size={26}/></button>
+        <button className="apps-toggle" title="DjResearch · Running apps" aria-label="Running apps" onClick={()=>show("Running apps")}><img alt="" src="/djresearch-180.png"/></button>
         {layout.button}
-        <strong>Deck</strong>
+        <strong>DjResearch</strong>
         <small>{online ? "● Connected" : "○ Connecting"}</small>
         <nav className="desktops" aria-label="Windows desktops">
           {[1,2,3].map(n=><button key={n}
@@ -487,7 +487,7 @@ function Deck() {
                   </>
                 ) : (
                   <p>
-                    Local mode. Start Deck with the private sharing script to
+                    Local mode. Start DjResearch with the private sharing script to
                     connect your iPad.
                   </p>
                 )}
@@ -535,3 +535,4 @@ function Deck() {
   );
 }
 createRoot(document.getElementById("root")!).render(<Deck />);
+

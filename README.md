@@ -1,4 +1,4 @@
-# Deck
+﻿# DjResearch
 
 Windows desktop controller for a landscape iPad. Run from a normal Windows user session. Your PC must stay awake and signed in.
 
@@ -55,3 +55,4 @@ Deck only requests From and Subject headers, arrival time and label IDs for unre
 Requires Windows 10 2004 or later, Node 22.17+ and .NET 10 SDK (local .sdk preferred). Run the startup script with -Build to reinstall npm dependencies, type check and rebuild both layers. Settings and hashed pairing tokens are stored in %LOCALAPPDATA%/Deck/settings.json. No cloud storage.
 
 Run `node tests/smoke.cjs` with local Deck and Edge installed on a fresh test profile. It toggles the first favorite twice. Set DECK_AUDIO_TEST=1 for a one-point volume round trip. Run `node tests/pair.cjs` only with a disposable settings profile and the backend started directly with DECK_HOST=deck.test and no proxy. It revokes all devices in that profile.
+
