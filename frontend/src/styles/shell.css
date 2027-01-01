@@ -126,12 +126,22 @@
 .update-ready svg { width: 18px; height: 18px; margin-right: 8px; }
 output { position: fixed; z-index: 30; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: 90vw; padding: 12px 20px; border-radius: 23px; background: #f2f2f6; color: #14151b; font-weight: 500; box-shadow: 0 6px 24px rgba(0, 0, 0, .45); }
 
+/* Above every dialog and message. */
+.lock { position: fixed; z-index: 50; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #0f1018; }
+.lock .wallpaper { z-index: 0; }
+.lock > :not(.wallpaper) { position: relative; }
+.lock time { font: 600 min(22vw, 34vh)/1 var(--numbers); font-variant-numeric: tabular-nums; }
+.lock > span { margin-top: 6px; font-size: 20px; color: rgba(255, 255, 255, .8); }
+.lock p { display: flex; align-items: center; margin-top: 34px; padding: 10px 18px 10px 14px; border-radius: 22px; background: var(--raised); color: var(--ink-2); }
+.lock p svg { width: 18px; height: 18px; margin-right: 9px; }
+
 .pair { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
 .pair img { width: 88px; border-radius: 22px; }
 .pair h1 { margin: 18px 0 6px; font-size: 26px; }
 .pair h1.code { font-size: 44px; }
 .pair p { color: var(--ink-2); margin-bottom: 16px; }
 .pair form { width: 270px; }
+.pair .note-private { max-width: 400px; margin-top: 22px; font-size: 13px; }
 .pair input.code { height: 64px; margin-bottom: 14px; }
 .pair form button { width: 100%; }
 

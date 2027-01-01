@@ -1,87 +1,193 @@
-# DjResearch
+<p align="center"><img src="frontend/public/djresearch-192.png" width="96" alt=""></p>
+<h1 align="center">DjResearch</h1>
+<p align="center">Gives an old iPad a second life as the control desk of a Windows PC.</p>
 
-Windows desktop controller for a landscape iPad. Run from a normal Windows user session. Your PC must stay awake and signed in.
+![The dashboard on an iPad](docs/dashboard.png)
 
-## Local trial
+It is a web page served by your own PC. The iPad needs no app, and there is no account or cloud service behind it. It works from Safari 13.4, so tablets that no longer get updates are welcome.
 
-From the deck folder in PowerShell, run `powershell -NoProfile -File scripts/start.ps1`. Open http://127.0.0.1:5180 in Edge. Leave the console open and use Ctrl+C to stop it. Stop a hidden instance with `powershell -NoProfile -File scripts/stop-local.ps1`.
+- **Apps.** Pin what you use. Tap to bring an open app to the front or to start a closed one.
+- **Desktops, music and volume** in the top bar.
+- **Gmail and Google Calendar**, read-only. Events are sticky notes. Tap a note or a message to open it on the PC.
+- **Tasks.** Write them on the PC and tick them off on the iPad. A ticked task goes away after half an hour, unless you untick it.
+- **Focus timer, weather, clock**, and CPU, GPU and memory use.
+- **Your layout.** Hold a widget and drag it. Pull an edge to resize.
+- **Locks with Windows.** While the PC is locked, the iPad gets no data and its buttons do nothing.
 
-- The left rail holds your apps: pinned first, then anything else that is open. Dots mark open windows and the green mark is the active one. Tap to focus an open app or start a closed one. With several windows, pick one from the menu. Hold (or right-click) for its windows, **Open another**, **Pin** and **Unpin**. Windows can deny focus or hide elevated windows.
-- **+** at the bottom of the rail pins Start menu shortcuts, such as Command Prompt. Store-only apps without shortcuts may be missing. Shortcuts that share one program through arguments, such as developer prompts, always start a new window.
-- The top bar has the time, your Windows desktops, the current media session and the default output volume. Tap the logo for the menu.
+| Edit by hand | Locked with the PC |
+|---|---|
+| ![Dragging a widget](docs/edit.png) | ![The lock screen](docs/lock.png) |
 
-## Start with Windows
+Curious about the inside? Read [Cómo funciona](docs/COMO-FUNCIONA.md) (in Spanish).
 
-Run `powershell -NoProfile -File scripts/autostart.ps1 -Install` once. DjResearch then starts hidden when you sign in and restarts if it stops. It opens to the iPad only on Wi-Fi networks you have trusted. On any other network only this PC can reach it. It follows network changes within about 20 seconds.
+## Set up a PC
 
-- `-Install` trusts the Wi-Fi you are on. On another network you use, run the script with `-Trust`. `-Forget` undoes that.
-- `-Remove` stops it from starting with Windows. `scripts/stop-local.ps1` stops it until the next sign-in.
-- Problems are logged in `%LOCALAPPDATA%/Deck/autostart.log` and `error.log`.
+You need Windows 10 version 2004 or later, and about ten minutes.
 
-## iPad on home Wi-Fi
+1. **Install the tools.** [Git](https://git-scm.com/download/win), the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node.js](https://nodejs.org/) 22.17 or later. Open a new PowerShell window afterwards.
 
-With Deck stopped, run `powershell -NoProfile -File scripts/start.ps1 -Wifi` from this folder. Use a trusted home network. Only the local Wi-Fi IPv4 address listens on HTTPS port 5182. Requests must come from the same subnet. Restart if your address changes. Never forward these ports through your router.
+2. **Allow local scripts**, if you never have. This only affects your user:
 
-Open http://127.0.0.1:5180 on the PC and tap the logo, then **Connected devices** and **Pair device**. Scan the QR in Camera. The server uses a self-signed leaf certificate in the Windows user's Personal certificate store. Compare its SHA-256 fingerprint with the PC panel before accepting a certificate exception. If you cannot verify it, use Tailscale instead. Do not install a root certificate.
+   ```powershell
+   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+   ```
 
-Enter the PC code on the iPad within two minutes. Check the new number on both screens and approve on the PC within two minutes. Reset the code for an unexpected request. The PC can revoke all sessions. Linked browsers can launch shortcuts, read window titles and control audio. Sessions expire after 90 days. Older unexpiring sessions require pairing again. The test in tests/wifi.cjs pairs and removes a browser, so use a fresh test profile.
+3. **Get the code and start it.** The first start builds everything and takes a few minutes.
 
-## iPad via Tailscale
+   ```powershell
+   git clone <address of this repository> djresearch
+   cd djresearch
+   powershell -NoProfile -File scripts/start.ps1
+   ```
 
-1. Stop local Deck. Connect both devices to your own Tailscale network. Enable MagicDNS and HTTPS for Serve as needed. This requires access to the tailnet settings.
-2. Run `powershell -NoProfile -File scripts/start.ps1 -Share`. This uses foreground Tailscale Serve on port 443, forwarding to loopback port 5182. Keep the console open. Do not expose port 5180 through a proxy. It trusts local access.
-3. On the PC visit http://127.0.0.1:5180 and tap the logo, then **Connected devices** and **Pair device**. Scan the QR with iPad Camera and open in Safari. Optionally add to Home Screen and launch there before pairing.
-4. Type the six-digit code within two minutes. Five attempts per code. Approve the matching number on the PC. Test focus, launch, playback and wake from sleep.
-5. **Connected devices** also offers Revoke all devices. Ctrl+C ends the shared session. Paired browsers can read window titles, launch any catalog shortcut and control audio. Pair trusted devices only.
+4. **Open http://127.0.0.1:5180** on the PC. You should see the dashboard with your own apps. Press Ctrl+C in PowerShell to stop it.
 
-## Research desk
+5. **Choose how the iPad connects.**
 
-- **Edit the layout directly.** Hold any widget for half a second and keep dragging, or choose **Edit layout** in the menu. Drop on free space to move, or on another widget to swap. Pull any edge or the corner to resize. Neighbours slide away, then shrink. Widgets never overlap. **×** removes a widget, and tapping a free cell adds one there. Changes save as you go and **Undo** steps back. Pinned apps reorder by dragging in the same mode.
-- Landscape and portrait keep separate layouts, stored per browser. Narrow phones show a plain list without editing.
-- Tap an event note or a message to open it on the PC. Message links open the connected Google account. If Google supplies no supported direct link for an event, the day opens instead.
-- The focus card drains as time passes. Tap the time to set 1–240 minutes. Saving resets the timer. The selected duration survives reloads, while a running countdown does not.
-- System samples Windows every two seconds. GPU shows the busiest engine across adapters. Orange with a warning sign means 90% or more. A dash means the counter is unavailable.
-- Tap the weather card to choose a city. City searches and selected coordinates go to [Open-Meteo](https://open-meteo.com/). Forecasts refresh every 15 minutes.
-- The menu also silences mail banners on this device, asks the browser to keep the screen awake while the page is visible, and sets a background saved in this browser.
-- **Connected devices** on the PC lists paired browsers. Match a device ID in the remote browser's menu before removing it. Closing the page makes it appear offline after disconnect. Several tabs using the same cookie share one entry.
+   | | Use it when |
+   |---|---|
+   | [Wi-Fi](#connect-over-wi-fi) | The PC and the iPad share a Wi-Fi network you trust, such as the one at home |
+   | [Tailscale](#connect-over-tailscale) | The PC uses a cable, or the network is shared with other people, such as a university or an office |
 
-After upgrading, tap **Update DjResearch** or refresh Safari.
+6. **Pair the iPad** as explained in [Pair a device](#pair-a-device).
+
+7. Optional: [start with Windows](#start-with-windows), [add a desktop icon](#desktop-icon) and [connect Google](#connect-gmail-and-google-calendar).
+
+Each PC keeps its own pairings, pinned apps and tasks. Nothing is copied from one to another, so repeat these steps on every PC. The iPad also keeps a separate layout for each one.
+
+### Connect over Wi-Fi
+
+```powershell
+powershell -NoProfile -File scripts/start.ps1 -Wifi
+```
+
+- If Windows Firewall asks, allow access. On a managed PC this may need an administrator.
+- The dashboard listens on the Wi-Fi address of the PC, on port 5182, and only answers devices of the same network. Never forward that port in your router.
+- The certificate is made by your own PC, so Safari warns about it the first time. Compare the SHA-256 fingerprint with the one the PC shows while pairing before you accept. Do not install a root certificate.
+- The address changes if the router gives the PC another IP. The iPad then needs the new address and a new pairing. Reserving the address in the router avoids this.
+
+### Connect over Tailscale
+
+[Tailscale](https://tailscale.com/download) creates a private network between your own devices, wherever they are, with a certificate Safari already trusts. Check that your workplace allows it.
+
+1. Install it on the PC and on the iPad, and sign in to the same account on both.
+2. In its admin console, turn on **MagicDNS** and **HTTPS Certificates**.
+3. With DjResearch stopped, run this and keep the window open:
+
+   ```powershell
+   powershell -NoProfile -File scripts/start.ps1 -Share
+   ```
+
+This mode is started by hand. [Start with Windows](#start-with-windows) only covers Wi-Fi.
+
+### Pair a device
+
+1. On the PC, open http://127.0.0.1:5180, tap the logo, then **Connected devices** and **Pair device**.
+2. Scan the QR code with the iPad camera and open it in Safari.
+3. Type the six digits on the iPad within two minutes.
+4. The iPad shows another number. If the PC shows the same one, approve it.
+
+A pairing lasts 90 days. Remove a device at any time from **Connected devices**.
+
+> **The iPad asks to pair every time?** It is probably in a private tab, which forgets everything when it closes. Open the page in a normal tab and pair once more. A page added to the Home Screen counts as a separate browser, so it needs its own pairing.
+
+### Keep the iPad awake
+
+No app needed. In the iPad settings open **Display & Brightness**, then **Auto-Lock**, and choose **Never**. Leave it plugged in and lower the brightness. If the option is greyed out, turn off Low Power Mode.
+
+The dashboard menu also has **Keep screen awake**, which needs Safari 16.4 or later.
+
+To keep the iPad on this page only, use **Guided Access**, under **Accessibility** in its settings.
+
+### Start with Windows
+
+```powershell
+powershell -NoProfile -File scripts/autostart.ps1 -Install
+```
+
+DjResearch then starts hidden when you sign in, and again if it ever stops. This also trusts the Wi-Fi you are on. On any other network only the PC itself can open the dashboard, until you trust it too.
+
+| Command | What it does |
+|---|---|
+| `scripts/autostart.ps1 -Trust` | Trust the current Wi-Fi |
+| `scripts/autostart.ps1 -Forget` | Stop trusting it |
+| `scripts/autostart.ps1 -Remove` | Do not start with Windows |
+| `scripts/stop-local.ps1` | Stop until the next sign-in |
+
+Run them with `powershell -NoProfile -File`, as above. Problems are logged in `%LOCALAPPDATA%\Deck\autostart.log` and in `error.log` in this folder.
+
+### Desktop icon
+
+```powershell
+powershell -NoProfile -File scripts/shortcut.ps1
+```
+
+This puts an icon on the Windows desktop that opens the dashboard in a window of its own, without tabs. Close it whenever you like, the iPad does not depend on it. To keep it at hand, right-click its taskbar button and pin it. `-Remove` deletes the icon.
 
 ### Connect Gmail and Google Calendar
 
-This step is optional. Only connect if every paired device may see inbox headers and event titles. Revoke unknown devices from the PC pairing panel first. You can use both launch buttons without connecting.
+Google asks everyone to register their own application, which is free and takes a few minutes. Every paired device will see senders, subjects and event titles.
 
-1. On the PC, create or select a [Google Cloud project](https://console.cloud.google.com/projectcreate). Enable the [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com) and [Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com) in that project.
-2. Set up [Google Auth Platform](https://console.cloud.google.com/auth/overview) with your app name and email. If using External testing, add your own Google address under Audience → Test users. Under Data Access include only the following Google scopes for Deck.
+1. Create a [Google Cloud project](https://console.cloud.google.com/projectcreate). In it, enable the [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com) and the [Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com).
+2. Set up the [Google Auth Platform](https://console.cloud.google.com/auth/overview) with a name and your email. Under **Data Access** add only these scopes:
    - `https://www.googleapis.com/auth/gmail.metadata`
    - `https://www.googleapis.com/auth/calendar.events.readonly`
-3. Under [Clients](https://console.cloud.google.com/auth/clients) create an OAuth client of type **Desktop app**. Download its JSON. Keep this file private and outside the project. A managed university account may require administrator approval.
-4. Visit [Deck on the PC](http://127.0.0.1:5180/), tap the logo, open **Gmail and Calendar** and select that file under **Google client JSON**. Check the account and approve both permissions in Google's browser window. The iPad uses Deck's existing pairing. It never needs the JSON file.
-5. Deck checks the eight latest inbox messages and up to six ongoing/upcoming primary-calendar events about once a minute. Small widgets show fewer. Mail notifications are quiet in-page banners while visible. Bursts may skip older messages. The first successful load sets the baseline. The Gmail and Calendar buttons open the browser's default Google account, which may differ from the connected account.
+3. Under **Audience**, choose **Internal** if your organisation offers it. Otherwise choose **External** and add your address as a test user. Google ends the access of external apps in testing [after seven days](https://developers.google.com/identity/protocols/oauth2#expiration), and then you have to connect again.
+4. Under [Clients](https://console.cloud.google.com/auth/clients) create one of type **Desktop app** and download its JSON file. Keep it private and out of this folder. You can use the same file on another PC.
+5. On the PC, tap the logo, open **Gmail and Calendar**, choose the file and accept in the browser window that opens.
 
-Deck only requests From and Subject headers, arrival time, label IDs for unread status, message and conversation IDs for links, and the account address, plus event titles and start times. Google's read-only calendar permission is broader than those fields. The companion keeps previews in memory and protects OAuth credentials under the current Windows user with DPAPI. Use **Disconnect Google** in that same menu on the PC to remove saved credentials and [Google account connections](https://myaccount.google.com/connections) to revoke the grant. If a browser is offline, close it to clear previously displayed information.
+A university or company account may need approval from its administrator. To undo it, use **Disconnect Google** in the same menu and remove the app from [your Google account](https://myaccount.google.com/connections).
+
+## Everyday use
+
+- **Apps.** Dots mark open windows, and the green mark is the active one. With several windows you choose from a list. Hold an app, or right-click it, to see its windows, open another, pin or unpin. **+** pins anything from the Start menu. Store apps without a shortcut may be missing.
+- **Layout.** Hold any widget for half a second and keep dragging, or choose **Edit layout** in the menu. Drop it on free space to move it, or on another widget to swap them. Tap a free cell to add a widget. Changes save themselves and **Undo** goes back. Landscape and portrait have separate layouts.
+- **Focus.** Tap the time to choose from 1 to 240 minutes. Pause and resume with the round button. A countdown does not survive reloading the page.
+- **Weather.** Tap the card to choose a city. The search and the coordinates go to [Open-Meteo](https://open-meteo.com/).
+- **System.** Orange means 90% or more. A dash means Windows gives no reading.
+- **Menu.** Tap the logo for mail banners, background, Google and devices.
+- After an upgrade, tap **Update DjResearch** when it appears.
+
+## Security
+
+A paired device can see window titles, mail headers, events and tasks. It can also start any program in your Start menu. Pair only devices you control.
+
+- A new device needs the code and your approval on the PC. Codes last two minutes and allow five attempts.
+- Devices are only obeyed while someone is signed in at the PC with the screen unlocked. Press Win+L when you leave.
+- Only the PC can pair devices, connect Google and write tasks.
+- Mail and events are kept in memory and never written to disk. Google credentials are encrypted for your Windows user. The pairing list holds only hashes.
+- Your settings live in `%LOCALAPPDATA%\Deck`, outside this folder. Tasks are stored there as plain text.
 
 ## Development
 
-Requires Windows 10 2004 or later, Node 22.17+ and .NET 10 SDK (local .sdk preferred). Run the startup script with -Build to reinstall npm dependencies, type check and rebuild both layers. Settings and hashed pairing tokens are stored in %LOCALAPPDATA%/Deck/settings.json. No cloud storage.
+`scripts/start.ps1 -Build` reinstalls the dependencies, checks the types and rebuilds both halves. The backend is C# (ASP.NET Core and SignalR), and the dashboard is React and TypeScript.
 
-The dashboard targets Safari 13.4 and later, because it runs on old iPads. Avoid container units, `:has()`, `dvh` and flex `gap`. Widgets get their size in px as `--w` and `--h`.
-
-| Folder in frontend/src | Contents |
+| Folder | Contents |
 |---|---|
-| `board/` | Grid rules without UI (`grid.ts`), gestures (`Board.tsx`) and storage (`useLayout.ts`) |
-| `widgets/` | One file per widget. `index.ts` lists sizes and the default layouts |
-| `shell/` | Top bar, app rail, menu, dialogs and pairing |
-| `hooks/` | Connection, Google previews, wake lock and update check |
+| `backend/` | Server, pairing, Windows control, Google and tasks |
+| `frontend/src/board/` | Grid rules (`grid.ts`), gestures and storage |
+| `frontend/src/widgets/` | One file per widget. `index.ts` lists sizes and default layouts |
+| `frontend/src/shell/` | Top bar, app rail, menu, pairing and lock screen |
+| `frontend/src/hooks/` | Connection, Google previews, wake lock and update check |
+| `scripts/` | Start, stop, autostart and desktop icon |
 
-Tests that use a fake companion and never touch the PC. They need Edge and the Playwright WebKit build:
+The dashboard has to work in Safari 13.4. Avoid container units, `:has()`, `dvh` and flex `gap`. Each widget gets its size in px as `--w` and `--h`.
 
-- `node --experimental-strip-types --test tests/grid.test.ts` for the layout rules.
-- `node tests/layout.cjs` for gestures, apps, links and sizes on several screens.
-- `node tests/research.cjs` for banners, weather, background and pairing screens.
+**Tests with a fake companion.** They never touch the PC. They need Edge and WebKit (`npx playwright install webkit` in `frontend/`). `DECK_UI` points them to another build.
 
-Set `DECK_UI` to test a build in another folder. The rest act on a running Deck and the real PC:
+| Command | Checks |
+|---|---|
+| `node --experimental-strip-types --test tests/grid.test.ts` | Layout rules |
+| `node tests/layout.cjs` | Gestures, apps, timer and sizes on several screens |
+| `node tests/research.cjs` | Mail banners, weather, background and pairing screens |
+| `node tests/tasks.cjs` | Task list |
+| `node tests/lock.cjs` | Lock screen |
 
-- `node tests/smoke.cjs` toggles the first listed app twice. Set DECK_AUDIO_TEST=1 for a one-point volume round trip.
-- `node tests/desktops.cjs` switches desktops and returns. `node tests/focus.cjs` opens two test windows.
-- `node tests/pair.cjs` needs a disposable settings profile and the backend started directly with DECK_HOST=deck.test and no proxy. It revokes all devices in that profile.
+**Tests with the real backend.**
+
+| Command | Checks |
+|---|---|
+| `node tests/companion.cjs` | Pairing, Windows lock and tasks, on a throwaway data folder. Stop DjResearch first |
+| `node tests/wifi.cjs` | Pairing over Wi-Fi. Adds a test device and removes it |
+| `node tests/focus.cjs`, `tests/desktops.cjs`, `tests/smoke.cjs` | Windows, desktops and launching, on your real session |
+| `node tests/pair.cjs` | Pairing limits. **Removes every paired device**, so start the backend with `DECK_DATA` set to an empty folder and `DECK_HOST=deck.test` |

@@ -11,6 +11,7 @@ import { AppRail } from "./shell/AppRail"
 import { Devices } from "./shell/Devices"
 import { BackgroundSheet, GoogleSheet, Menu, type Panel } from "./shell/Menu"
 import { Sheet, type Anchor } from "./shell/overlays"
+import { LockScreen } from "./shell/LockScreen"
 import { PairScreen, PairSheet } from "./shell/Pairing"
 import { EditBar, TopBar } from "./shell/TopBar"
 import { widgets } from "./widgets"
@@ -19,11 +20,12 @@ import { Clock } from "./widgets/Clock"
 import { Focus } from "./widgets/Focus"
 import { Inbox } from "./widgets/Inbox"
 import { System } from "./widgets/System"
+import { Tasks } from "./widgets/Tasks"
 import { Weather } from "./widgets/Weather"
 
 export function Deck() {
-  const { state, apps, online, needsPairing, message, tell, act, saveFavorites } = useDeck()
-  const research = useResearch(online, tell)
+  const { state, apps, online, locked, needsPairing, message, tell, act, saveFavorites } = useDeck()
+  const research = useResearch(online && !locked, tell)
   const wallpaper = useWallpaper()
   const wake = useWakeLock(tell)
   const deviceId = useDeviceId(online)
@@ -45,14 +47,16 @@ export function Deck() {
     switch (key) {
       case "agenda": return <Agenda data={research.data} act={act} size={size} />
       case "inbox": return <Inbox data={research.data} act={act} />
+      case "tasks": return <Tasks tasks={state?.tasks || []} act={act} tell={tell} />
       case "weather": return <Weather size={size} />
       case "system": return <System />
       case "focus": return <Focus />
       case "clock": return <Clock />
     }
   }
+  // The lock covers the desk without unmounting it, so a running focus timer keeps going.
   return (
-    <main className={"deck" + (online ? "" : " offline")} data-online={online}>
+    <main className={"deck" + (online ? "" : " offline")} data-online={online} data-locked={locked}>
       <div className="wallpaper" style={wallpaper.url ? { backgroundImage: `url(${wallpaper.url})` } : undefined} />
       {editing
         ? <EditBar canAdd={board.missing.length > 0} canUndo={board.canUndo} add={() => setAdding({})} undo={board.undo} reset={board.reset} done={() => setEditMode(false)} />
@@ -82,6 +86,7 @@ export function Deck() {
       )}
       {updateReady && <button className="update-ready" onClick={() => location.reload()}><RotateCcw />Update DjResearch</button>}
       {message && <output>{message}</output>}
+      {locked && <LockScreen wallpaper={wallpaper.url} online={online} />}
     </main>
   )
 }

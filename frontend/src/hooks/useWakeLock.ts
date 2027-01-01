@@ -16,7 +16,7 @@ export function useWakeLock(tell: (message: string) => void) {
         lock.addEventListener("release", () => !disposed && setHeld(false))
       } catch {
         setWanted(false)
-        tell("This browser cannot keep the screen awake")
+        tell("Not available here. On the iPad set Auto-Lock to Never in Settings.")
       }
     }
     hold()

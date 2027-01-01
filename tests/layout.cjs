@@ -6,7 +6,8 @@ const only = process.argv[2]
 const key = 'desk.layout.v2'
 
 async function scenario(browser) {
-  const { page, context, world, close } = await open({ browser, storage: { focusMinutes: '37' } })
+  const start = { agenda: { x: 0, y: 0, w: 7, h: 4 }, inbox: { x: 7, y: 0, w: 5, h: 4 }, weather: { x: 0, y: 4, w: 4, h: 2 }, system: { x: 4, y: 4, w: 3, h: 2 }, focus: { x: 7, y: 4, w: 5, h: 2 } }
+  const { page, context, world, close } = await open({ browser, storage: { focusMinutes: '37', [key]: { landscape: start } } })
   try {
     const touch = browser === 'msedge'
     const cdp = touch && (await context.newCDPSession(page))
@@ -112,6 +113,13 @@ async function scenario(browser) {
     assert(Math.abs(world.state.volume - 50) < 4, 'volume ' + world.state.volume)
     await tap('Start timer')
     await page.getByText('36:59').waitFor()
+    await tap('Pause timer')
+    const paused = await page.locator('.timer-time strong').innerText()
+    await page.waitForTimeout(1300)
+    assert.equal(await page.locator('.timer-time strong').innerText(), paused)
+    await tap('Start timer')
+    await page.waitForFunction((t) => document.querySelector('.timer-time strong').innerText !== t, paused)
+    assert.match(await page.locator('.timer-time strong').innerText(), /^36:5\d$/, 'goes on from where it was')
     await tap('Reset timer')
     await page.getByText('37:00').waitFor()
     assert.deepEqual(world.errors, [])
@@ -123,7 +131,7 @@ async function scenario(browser) {
 
 // Nothing may collapse, overflow or leave its card, in any browser generation or screen.
 async function sizes(browser, width, height) {
-  const mids = { landscape: { agenda: { x: 0, y: 0, w: 2, h: 2 }, inbox: { x: 2, y: 0, w: 3, h: 2 }, weather: { x: 5, y: 0, w: 2, h: 1 }, system: { x: 7, y: 0, w: 2, h: 1 }, focus: { x: 9, y: 0, w: 2, h: 1 }, clock: { x: 5, y: 1, w: 2, h: 1 } } }
+  const mids = { landscape: { agenda: { x: 0, y: 0, w: 2, h: 2 }, inbox: { x: 2, y: 0, w: 3, h: 2 }, weather: { x: 5, y: 0, w: 2, h: 1 }, tasks: { x: 2, y: 2, w: 3, h: 2 }, system: { x: 7, y: 0, w: 2, h: 1 }, focus: { x: 9, y: 0, w: 2, h: 1 }, clock: { x: 5, y: 1, w: 2, h: 1 } } }
   for (const storage of [{ focusMinutes: '240' }, { focusMinutes: '240', [key]: mids }]) {
     // Old Safari ignores what it does not know, so break the newer syntax on purpose.
     const css = (text) => text.replace(/(\d)(cq\w+|dvh|svh)/g, '$1zz').replace(/@container/g, '@unknown').replace(/inset:/g, 'unknown:')
@@ -134,7 +142,7 @@ async function sizes(browser, width, height) {
         const bad = []
         if (document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight) bad.push('page scrolls')
         const inside = (a, b) => a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1
-        for (const selector of ['.timer-time strong', '.timer-actions .play', '.weather-now', '.meters strong', '.inbox-head', '.clock time', '.note'])
+        for (const selector of ['.timer-time strong', '.timer-actions .play', '.weather-now', '.meters strong', '.inbox-head', '.tasks-head', '.tasks-add input', '.tasks-add button', '.clock time', '.note'])
           for (const el of document.querySelectorAll(selector)) {
             const r = el.getBoundingClientRect(), card = el.closest('.card').getBoundingClientRect()
             if (r.width < 8 || r.height < 8) bad.push(selector + ' collapsed')

@@ -17,10 +17,13 @@ const mail = ['Ada Lovelace', 'Alex Kim', 'Jess Moreno', 'IEEE VIS', 'Library', 
 }))
 const events = ['Weekly research group meeting with visiting scholars', 'Seminar', 'Review manuscript revisions', 'Dentist', 'Thesis committee', 'Conference deadline'].map((title, i) => ({ id: 'event' + i, title, start: i === 5 ? hours(200).slice(0, 10) : hours(1 + i * 20) }))
 
+const tasks = ['Answer reviewer 2', 'Render the new point cloud figure', 'Book the train to the conference', 'Send the camera-ready version'].map((text, i) => ({ id: 'task' + i, text, left: i === 3 ? 22 : null }))
+
 const defaults = () => ({
   apps,
   state: {
     desktop: 1, desktopCount: 3, favorites: ['app0', 'app1', 'app2', 'app3', 'app6'], volume: 40, muted: false, playing: true, song: 'Te Perdí', artist: 'Andy Rivera', artwork: null,
+    tasks: tasks.map((t) => ({ ...t })),
     windows: [win(1, 'Deck.tsx', true), win(2, 'Inbox - Edge'), win(2, 'arXiv - Edge'), win(4, 'Paper.docx')],
   },
   research: { status: 'linked', mail, events: events.slice(0, 3), mailError: false, calendarError: false },
@@ -39,7 +42,7 @@ async function open({ browser = 'msedge', width = 1024, height = 690, data = {},
   const sockets = new Set()
   world.push = (change = {}) => {
     Object.assign(world.state, change)
-    for (const ws of sockets) ws.send(JSON.stringify({ type: 1, target: 'state', arguments: [world.state] }) + '\x1e')
+    for (const ws of sockets) ws.send(JSON.stringify({ type: 1, target: 'state', arguments: [world.locked ? { locked: true } : world.state] }) + '\x1e')
   }
   await page.route('**/*', async (route) => {
     const request = route.request()
@@ -48,6 +51,7 @@ async function open({ browser = 'msedge', width = 1024, height = 690, data = {},
     if (url.protocol === 'blob:' || url.protocol === 'data:') return route.continue()
     if (url.hostname === 'api.open-meteo.com' && world.forecast) return json(world.forecast)
     if (url.hostname !== 'deck.test') return route.abort()
+    if (world.locked && url.pathname.startsWith('/api/')) return route.fulfill({ status: 423 })
     if (url.pathname === '/api/apps') return offline ? route.abort() : json(world.apps)
     if (url.pathname === '/hub/deck/negotiate') return json({ connectionId: 'x', negotiateVersion: 0, availableTransports: [{ transport: 'WebSockets', transferFormats: ['Text'] }] })
     if (url.pathname === '/api/research') return json(world.research)
@@ -56,6 +60,12 @@ async function open({ browser = 'msedge', width = 1024, height = 690, data = {},
       world.saved.push(request.postDataJSON())
       await route.fulfill({ status: 200 })
       return world.push({ favorites: request.postDataJSON() })
+    }
+    if (url.pathname.startsWith('/admin/tasks')) {
+      const id = url.pathname.split('/')[3]
+      const list = world.state.tasks
+      await route.fulfill({ status: 200 })
+      return world.push({ tasks: id ? list.filter((t) => t.id !== id) : [...list, { id: 'task' + Date.now(), text: request.postDataJSON().text, left: null }] })
     }
     if (url.pathname.startsWith('/api/icons/')) {
       const icon = world.icon?.(url.pathname.split('/').pop())
@@ -77,7 +87,12 @@ async function open({ browser = 'msedge', width = 1024, height = 690, data = {},
           world.push()
         } else if (message.type === 1) {
           const [command, id, value] = message.arguments
+          if (world.locked) {
+            ws.send(JSON.stringify({ type: 3, invocationId: message.invocationId, result: 'Your PC is locked' }) + '\x1e')
+            continue
+          }
           world.acts.push(id ? [command, id] : value ? [command, value] : [command])
+          if (command === 'task') world.push({ tasks: world.state.tasks.map((t) => (t.id === id ? { ...t, left: value ? 30 : null } : t)) })
           if (command === 'desktop') world.push({ desktop: value })
           if (command === 'volume') world.push({ volume: value })
           if (command === 'mute') world.push({ muted: !world.state.muted })

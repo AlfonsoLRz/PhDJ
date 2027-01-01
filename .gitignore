@@ -8,3 +8,4 @@ wwwroot/
 *.png
 .data/
 !frontend/public/djresearch*.png
+!docs/*.png

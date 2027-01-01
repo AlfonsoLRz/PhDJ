@@ -296,7 +296,7 @@ class Desktop
             await Task.Delay(800,stop);
         }
     }
-    public Task<object> State(string[] favorites)
+    public Task<object> State(string[] favorites, object tasks)
     {
         int volume = -1;
         bool muted = false;
@@ -309,7 +309,7 @@ class Desktop
         catch { }
         var t=track;
         var desktops = Desktops();
-        return Task.FromResult<object>(new { windows = Windows(), favorites, volume, muted, t.Playing, t.Song, t.Artist,
+        return Task.FromResult<object>(new { windows = Windows(), favorites, tasks, volume, muted, t.Playing, t.Song, t.Artist,
             artwork = t.Art?.Id, desktop = desktops.Current, desktopCount = desktops.Count });
     }
 }

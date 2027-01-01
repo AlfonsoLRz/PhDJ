@@ -33,6 +33,7 @@ export function PairScreen() {
         </form>
       )}
       {error && <p role="alert">{error}</p>}
+      {!match && <p className="note-private">Paired before? A private tab forgets it when it closes. Use a normal tab, or add this page to the Home Screen and pair there.</p>}
     </main>
   )
 }

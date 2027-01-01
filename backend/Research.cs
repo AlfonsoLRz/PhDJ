@@ -8,7 +8,7 @@ using System.Text.Json;
 
 sealed class GoogleStore : IDataStore
 {
-    static readonly string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Deck");
+    static readonly string root = SafeFile.Folder;
     readonly string file = Path.Combine(root,"google.bin");
     public bool Exists => File.Exists(file);
     public Task ClearAsync(){ File.Delete(file); return Task.CompletedTask; }
@@ -43,7 +43,7 @@ sealed class Research
     static readonly HttpClient http=new(){Timeout=TimeSpan.FromSeconds(15)};
     readonly SemaphoreSlim mutex=new(1);
     readonly GoogleStore store=new();
-    readonly string config=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Deck","google-client.bin");
+    readonly string config=Path.Combine(SafeFile.Folder,"google-client.bin");
     UserCredential? user;
     // Address of the linked account, so message links open there and not in the browser's default one.
     string? account;

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { HubConnectionBuilder } from "@microsoft/signalr"
-import { post, type App, type DeckState } from "../types"
+import { post, type App, type DeckState, type Locked } from "../types"
 
 const hub = new HubConnectionBuilder().withUrl("/hub/deck").build()
 
@@ -8,6 +8,7 @@ export function useDeck() {
   const [state, setState] = useState<DeckState>()
   const [apps, setApps] = useState<App[]>([])
   const [online, setOnline] = useState(false)
+  const [locked, setLocked] = useState(false)
   const [needsPairing, setNeedsPairing] = useState(false)
   const [message, tell] = useState("")
   const connected = useRef(false)
@@ -21,7 +22,8 @@ export function useDeck() {
       try {
         const response = await fetch("/api/apps")
         if (response.status === 401) return setNeedsPairing(true)
-        setApps(await response.json())
+        if (response.status === 423) setLocked(true)
+        else setApps(await response.json())
         await hub.start()
         setNeedsPairing(false)
       } catch {
@@ -30,8 +32,12 @@ export function useDeck() {
         busy = false
       }
     }
-    hub.on("state", (next: DeckState) => {
-      setState(next)
+    hub.on("state", (next: DeckState | Locked) => {
+      const shut = "locked" in next
+      setLocked(shut)
+      // Window titles and the current song must not outlive the lock.
+      setState(shut ? undefined : next)
+      if (shut) tell("")
       setOnline(true)
     })
     hub.onclose(() => setOnline(false))
@@ -44,6 +50,12 @@ export function useDeck() {
       document.removeEventListener("visibilitychange", connect)
     }
   }, [])
+
+  // A device that connects while the PC is locked gets the app list afterwards.
+  useEffect(() => {
+    if (!online || locked || apps.length) return
+    fetch("/api/apps").then((r) => (r.ok ? r.json() : [])).then(setApps).catch(() => {})
+  }, [online, locked])
 
   useEffect(() => {
     if (!message) return
@@ -67,5 +79,5 @@ export function useDeck() {
     return ok
   }, [])
 
-  return { state, apps, online, needsPairing, message, tell, act, saveFavorites }
+  return { state, apps, online, locked, needsPairing, message, tell, act, saveFavorites }
 }

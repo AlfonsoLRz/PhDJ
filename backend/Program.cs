@@ -54,6 +54,11 @@ app.Use(async (ctx, next) =>
     {
         ctx.Response.StatusCode = 401; return;
     }
+    // Nothing about the PC leaves it while its screen is locked. The hub stays open to announce the unlock.
+    if (req.Path.StartsWithSegments("/api") && req.Path != "/api/pair" && req.Path != "/api/device" && deck.Blocked(ctx))
+    {
+        ctx.Response.StatusCode = 423; return;
+    }
     await next();
 });
 app.UseDefaultFiles();
@@ -62,6 +67,9 @@ app.MapPost("/admin/code", () => Results.Ok(new { remote, fingerprint, code = de
 app.MapGet("/admin/pending", () => Results.Ok(new { number = deck.Pending() }));
 app.MapGet("/admin/devices", () => deck.ListDevices());
 app.MapDelete("/admin/devices/{id}", (string id) => deck.RemoveDevice(id) ? Results.Ok() : Results.NotFound());
+// Only the PC writes the list. Paired devices tick tasks through the hub.
+app.MapPost("/admin/tasks", (NewTask input) => deck.Tasks.Add(input.Text) ? Results.Ok() : Results.BadRequest());
+app.MapDelete("/admin/tasks/{id}", (string id) => deck.Tasks.Remove(id) ? Results.Ok() : Results.NotFound());
 app.MapGet("/api/device", (HttpContext ctx) => new { id=deck.DeviceId(ctx) });
 app.MapPost("/admin/approve", (Pair input) => deck.Approve(input.Code) ? Results.Ok() : Results.BadRequest());
 app.MapPost("/admin/revoke", () => { deck.Revoke(); return Results.Ok(); });
@@ -95,6 +103,7 @@ app.MapHub<Channel>("/hub/deck");
 await app.RunAsync();
 
 record Pair(string Code);
+record NewTask(string? Text);
 class Controller
 {
     public Desktop Desktop = new();
@@ -104,7 +113,8 @@ class Controller
         await gate.WaitAsync();
         try { return await work(); } finally { gate.Release(); }
     }
-    static readonly string dir = Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Deck")).FullName;
+    static readonly string dir = SafeFile.Folder;
+    public readonly Tasks Tasks = new();
     readonly string file = Path.Combine(dir, "settings.json");
     record Details(string Name,DateTime? LastSeen);
     record Settings(string[] Favorites, string[] Devices, Dictionary<string, DateTime>? Expiry = null, Dictionary<string,Details>? Profiles=null);
@@ -239,8 +249,10 @@ class Controller
     {
         lock (devices) return ctx.Connection.LocalPort == 5180 || devices.GetValueOrDefault(Hash(ctx.Request.Cookies["__Host-deck"] ?? "")) > DateTime.UtcNow;
     }
+    /// Paired devices are shut out while Windows is locked. The PC itself is behind its own lock screen.
+    public bool Blocked(HttpContext ctx) => ctx.Connection.LocalPort != 5180 && SessionLock.Locked;
     public void Revoke() { lock (devices) { devices.Clear(); profiles.Clear(); sessions.Clear(); pending = number = null; tries = 0; Save(); } }
-    public Task<object> Snapshot() => Locked(() => Desktop.State(Favorites));
+    public Task<object> Snapshot() => Locked(() => Desktop.State(Favorites, Tasks.Current));
 }
 class Channel(Controller deck, IHubContext<Channel> hub, Research research) : Hub
 {
@@ -257,7 +269,7 @@ class Channel(Controller deck, IHubContext<Channel> hub, Research research) : Hu
         {
             while (!client.ConnectionAborted.IsCancellationRequested && deck.Allowed(ctx))
             {
-                var state = await deck.Snapshot();
+                object state = deck.Blocked(ctx) ? new { locked = true } : await deck.Snapshot();
                 var current = JsonSerializer.Serialize(state);
                 if (last != current) await hub.Clients.Client(client.ConnectionId).SendAsync("state", state);
                 last = current;
@@ -270,9 +282,15 @@ class Channel(Controller deck, IHubContext<Channel> hub, Research research) : Hu
     public async Task<string?> Act(string command, string id, int value)
     {
         if (!deck.Allowed(Context.GetHttpContext()!)) throw new HubException("Pair again");
+        if (deck.Blocked(Context.GetHttpContext()!)) return "Your PC is locked";
         try {
             if(command=="event")return research.OpenEvent(id);
             if(command=="mail")return research.OpenMail(id);
+            if(command=="task"){
+                if(!deck.Tasks.Mark(id,value==1))return "That task is gone";
+                await Clients.Caller.SendAsync("state",await deck.Snapshot());
+                return null;
+            }
             var result=await deck.Locked(() => deck.Desktop.Act(command,id,value));
             if(result==null && command is "focus" or "volume" or "mute" or "desktop")
                 await Clients.Caller.SendAsync("state",await deck.Snapshot());
