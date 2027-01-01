@@ -1,0 +1,9 @@
+.sdk/
+*.tmp.ps1
+node_modules/
+bin/
+obj/
+wwwroot/
+*.log
+*.png
+.data/

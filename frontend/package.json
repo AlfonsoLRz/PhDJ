@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "@fontsource/kalam": "^6.0.0",
+    "@microsoft/signalr": "^11.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "lucide-react": "^1.98.0",
+    "playwright": "^1.66.1",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}
