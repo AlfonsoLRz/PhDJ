@@ -29,12 +29,13 @@ sealed class GoogleStore : IDataStore
 sealed class Research
 {
     public record Client(string ClientId,string ClientSecret);
-    public record Mail(string Sender,string Subject,long Time,bool Unread);
+    public record Mail(string Sender,string Subject,long Time,bool Unread,string Id,[property:System.Text.Json.Serialization.JsonIgnore] string Link);
     public record Event(string Title,string Start,string Id,[property:System.Text.Json.Serialization.JsonIgnore] string Link);
-    public string? OpenEvent(string id){
-        var item=Current.Events.FirstOrDefault(e=>e.Id==id);
-        if(item is null)return "This event has changed. Refresh the agenda.";
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(item.Link){UseShellExecute=true})?.Dispose();
+    public string? OpenEvent(string id)=>Open(Current.Events.FirstOrDefault(e=>e.Id==id)?.Link,"This event has changed. Refresh the agenda.");
+    public string? OpenMail(string id)=>Open(Current.Mail.FirstOrDefault(m=>m.Id==id)?.Link,"This message is no longer in the preview.");
+    static string? Open(string? link,string missing){
+        if(link is null)return missing;
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(link){UseShellExecute=true})?.Dispose();
         return null;
     }
     public record View(string Status,Mail[] Mail,Event[] Events,bool MailError=false,bool CalendarError=false);
@@ -44,6 +45,8 @@ sealed class Research
     readonly GoogleStore store=new();
     readonly string config=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Deck","google-client.bin");
     UserCredential? user;
+    // Address of the linked account, so message links open there and not in the browser's default one.
+    string? account;
     public volatile View Current=new("offline",[],[]);
     public bool Configured=>File.Exists(config);
     GoogleAuthorizationCodeFlow.Initializer Init(Client c)=>new(){
@@ -59,7 +62,7 @@ sealed class Research
             if(client==null)client=ReadConfig();
             if(!client.ClientId.EndsWith(".apps.googleusercontent.com")||string.IsNullOrWhiteSpace(client.ClientSecret))throw new ArgumentException();
             await store.ClearAsync();
-            user=null;
+            user=null;account=null;
             Current=new("connecting",[],[]);
             File.WriteAllBytes(config,ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(client),null,DataProtectionScope.CurrentUser));
             user=await GoogleWebAuthorizationBroker.AuthorizeAsync(Init(client),scopes,"desk",true,timeout.Token,store);
@@ -70,7 +73,7 @@ sealed class Research
     Client ReadConfig()=>JsonSerializer.Deserialize<Client>(ProtectedData.Unprotect(File.ReadAllBytes(config),null,DataProtectionScope.CurrentUser))!;
     public async Task Disconnect(){
         await mutex.WaitAsync();
-        try{user=null;Current=new("offline",[],[]);await store.ClearAsync();File.Delete(config);}
+        try{user=null;account=null;Current=new("offline",[],[]);await store.ClearAsync();File.Delete(config);}
         finally{mutex.Release();}
     }
     public async Task Run(CancellationToken stop){
@@ -85,7 +88,10 @@ sealed class Research
             try{
                 if(user!=null){
                     var bearer=await user.GetAccessTokenForRequestAsync(cancellationToken:stop);
-                    var mail=Inbox(bearer,stop);
+                    if(account is null)try{
+                        account=(await Get("https://gmail.googleapis.com/gmail/v1/users/me/profile?fields=emailAddress",bearer,stop)).GetProperty("emailAddress").GetString();
+                    }catch(Exception ex) when(ex is not OperationCanceledException || !stop.IsCancellationRequested){}
+                    var mail=Inbox(bearer,account,stop);
                     var events=Agenda(bearer,stop);
                     try{await Task.WhenAll(mail,events);}catch{}
                     Current=new("linked",mail.IsCompletedSuccessfully?mail.Result:[],events.IsCompletedSuccessfully?events.Result:[],!mail.IsCompletedSuccessfully,!events.IsCompletedSuccessfully);
@@ -102,21 +108,24 @@ sealed class Research
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<JsonElement>(ct);
     }
-    static async Task<Mail[]> Inbox(string token,CancellationToken ct){
+    static async Task<Mail[]> Inbox(string token,string? account,CancellationToken ct){
         const string url="https://gmail.googleapis.com/gmail/v1/users/me/messages";
         var list=await Get(url+"?labelIds=INBOX&maxResults=8&fields=messages(id)",token,ct);
         if(!list.TryGetProperty("messages",out var items))return [];
         return await Task.WhenAll(items.EnumerateArray().Select(async item=>{
-            var msg=await Get(url+"/"+item.GetProperty("id").GetString()+"?format=metadata&metadataHeaders=From&metadataHeaders=Subject&fields=internalDate,labelIds,payload(headers)",token,ct);
-            return ParseMail(msg);
+            var msg=await Get(url+"/"+item.GetProperty("id").GetString()+"?format=metadata&metadataHeaders=From&metadataHeaders=Subject&fields=id,threadId,internalDate,labelIds,payload(headers)",token,ct);
+            return ParseMail(msg,account);
         }));
     }
-    internal static Mail ParseMail(JsonElement msg){
+    internal static Mail ParseMail(JsonElement msg,string? account=null){
+        var id=msg.GetProperty("id").GetString()!;
+        var thread=msg.TryGetProperty("threadId",out var t)?t.GetString()??id:id;
+        var link="https://mail.google.com/mail/"+(account is null?"u/0/":"?authuser="+Uri.EscapeDataString(account))+"#inbox/"+Uri.EscapeDataString(thread);
         var headers=msg.GetProperty("payload").GetProperty("headers");
         string Header(string name)=>headers.EnumerateArray().Where(h=>string.Equals(h.GetProperty("name").GetString(),name,StringComparison.OrdinalIgnoreCase)).Select(h=>h.GetProperty("value").GetString()).FirstOrDefault()??"";
         var from=Header("From");
         var sender=from.Split('<')[0].Trim(' ','"');
-        return new(sender.Length==0?from:sender,Header("Subject"),long.Parse(msg.GetProperty("internalDate").GetString()!),msg.GetProperty("labelIds").EnumerateArray().Any(l=>l.GetString()=="UNREAD"));
+        return new(sender.Length==0?from:sender,Header("Subject"),long.Parse(msg.GetProperty("internalDate").GetString()!),msg.GetProperty("labelIds").EnumerateArray().Any(l=>l.GetString()=="UNREAD"),id,link);
     }
     static async Task<Event[]> Agenda(string token,CancellationToken ct){
         var now=Uri.EscapeDataString(DateTime.UtcNow.ToString("O"));

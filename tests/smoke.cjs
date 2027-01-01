@@ -14,8 +14,8 @@ const assert = require("node:assert/strict");
     });
     const base = "http://127.0.0.1:5180";
     await p.goto(base);
-    await p.getByText("● Connected").waitFor();
-    console.log("tiles", await p.locator(".tile").count());
+    await p.locator("main[data-online=true]").waitFor();
+    console.log("apps", await p.locator(".rail .app").count());
     for (const width of [1024, 1180, 820, 768]) {
       await p.setViewportSize({ width, height: 768 });
       assert(
@@ -24,8 +24,8 @@ const assert = require("node:assert/strict");
         ),
       );
     }
-    await p.getByLabel("Edit favorites").tap();
-    const first = p.locator("aside section > button").first();
+    await p.getByLabel("Pin an app").tap();
+    const first = p.locator("aside .list button").first();
     const old = await first.locator("small").innerText();
     await first.tap();
     await first.getByText(old === "Add" ? "Pinned" : "Add").waitFor();
@@ -33,9 +33,10 @@ const assert = require("node:assert/strict");
     await first.getByText(old).waitFor();
     await p.getByPlaceholder("Search Start menu").fill("explorer");
     await p.locator("[aria-label=Close]").tap();
-    await p.getByLabel('Connected devices').tap();
+    await p.getByLabel('Menu').tap();
+    await p.getByRole('menuitem',{name:'Connected devices'}).tap();
     await p.getByRole('button',{name:'Pair device'}).tap();
-    await p.getByText(/Local mode/).waitFor();
+    await p.getByText(/Local mode|Valid for two minutes/).waitFor();
     await p.locator("[aria-label=Close]").tap();
     const volume = (await (await p.request.get(base + "/api/state")).json())
       .volume;

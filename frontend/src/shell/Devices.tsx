@@ -37,7 +37,7 @@ export function Devices({pair}:{pair:()=>void}){
     }catch{warn("Could not remove access. Check the list again.")}
   }
   return <>
-    <p style={{whiteSpace:"normal"}}>Each linked browser has its own ID. Match it in Desk settings on the device.</p>
+    <p>Each linked browser has its own ID. Match it in the menu on the device.</p>
     {error&&<p role="alert">{error}</p>}
     {list?.map(d=><div key={d.id} className="device">
       <div>
@@ -49,7 +49,7 @@ export function Devices({pair}:{pair:()=>void}){
       <button onClick={()=>revoke(d.id)}>Remove</button>
     </div>)}
     {!list?<p>Checking connections…</p>:list.length===0?<p>No linked devices</p>:null}
-    <button className="add" onClick={pair}><Plus/> Pair device</button>
+    <button className="primary" onClick={pair}><Plus/> Pair device</button>
     {!!list?.length&&<button onClick={()=>revoke()}>Revoke all devices</button>}
   </>
 }

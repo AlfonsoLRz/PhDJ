@@ -16,15 +16,15 @@ const form=spawn('powershell.exe',['-NoProfile','-Command',[
  const p=await b.newPage()
  p.setDefaultTimeout(4500)
  await p.goto('http://127.0.0.1:5180')
- await p.getByText('● Connected').waitFor()
+ await p.locator('main[data-online=true]').waitFor()
  const read=async()=> (await (await p.request.get('http://127.0.0.1:5180/api/state')).json()).windows
  for(const target of Array(5).fill(['Deck focus A','Deck focus B']).flat()){
- await p.getByLabel('Running apps').click()
  const w=(await read()).find(x=>x.title===target)
  assert(w,'Test window unavailable')
- await p.locator('.tile').filter({hasText:w.name}).first().click()
+ // The test forms share one PowerShell process, so its icon asks which window to use.
+ await p.locator('.rail .app').filter({has:p.locator(`img[src$="${w.icon}"]`)}).locator('button').first().click({button:'right'})
  const before=Date.now()
- await p.getByText(target,{exact:true}).click()
+ await p.getByRole('menuitem',{name:target,exact:true}).click()
  let ok=false
  while(Date.now()-before<900){
    ok=(await read()).some(x=>x.id===w.id&&x.active)

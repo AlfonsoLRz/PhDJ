@@ -115,7 +115,11 @@ class Controller
     public string? DeviceId(HttpContext ctx)=>ctx.Connection.LocalPort==5180?null:ShortId(Key(ctx));
     static string Browser(HttpContext ctx){
         var agent=ctx.Request.Headers.UserAgent.ToString();
-        if(agent.Contains("iPad") || agent.Contains("Macintosh") && agent.Contains("Mobile/"))return "iPad";
+        if(agent.Contains("iPad") || agent.Contains("Macintosh") && agent.Contains("Mobile/")){
+            // The version tells which browser features the dashboard can rely on.
+            var version=System.Text.RegularExpressions.Regex.Match(agent,@"Version/(\d{1,2}(\.\d{1,2})?)");
+            return version.Success?"iPad · Safari "+version.Groups[1].Value:"iPad";
+        }
         if(agent.Contains("iPhone"))return "iPhone";
         if(agent.Contains("Android"))return "Android";
         if(agent.Contains("Windows"))return "Windows browser";
@@ -256,6 +260,7 @@ class Channel(Controller deck, IHubContext<Channel> hub, Research research) : Hu
         if (!deck.Allowed(Context.GetHttpContext()!)) throw new HubException("Pair again");
         try {
             if(command=="event")return research.OpenEvent(id);
+            if(command=="mail")return research.OpenMail(id);
             var result=await deck.Locked(() => deck.Desktop.Act(command,id,value));
             if(result==null && command is "focus" or "volume" or "mute" or "desktop")
                 await Clients.Caller.SendAsync("state",await deck.Snapshot());

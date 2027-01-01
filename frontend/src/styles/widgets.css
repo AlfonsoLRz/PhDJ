@@ -1,0 +1,106 @@
+/* --w and --h hold the card's size in px, set by Board. They replace container units. */
+.card button { max-width: 100%; }
+
+/* Sticky notes */
+.agenda { position: relative; display: grid; height: 100%; align-content: space-evenly; justify-content: space-evenly; }
+.note { position: relative; --paper: #ffe27a; --fold: #d9b53f; --pen: #40300f; color: var(--pen); transform: rotate(-1.6deg); transition: transform .12s; }
+.note:nth-child(3n+2) { --paper: #ffb3d1; --fold: #d97fa5; --pen: #4b1832; transform: rotate(1.4deg); }
+.note:nth-child(3n) { --paper: #a5d5ff; --fold: #6fa9dc; --pen: #12324f; transform: rotate(-.8deg); }
+.note:active { transform: scale(.96); }
+.paper { position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 20px 13px 8px 15px; border-radius: 4px; background: var(--paper); -webkit-clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%); overflow: hidden; }
+.paper:after { content: ""; position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; border-radius: 6px 0 0 0; background: var(--fold); }
+.note:before { content: ""; position: absolute; z-index: 1; top: -7px; left: 50%; width: 52px; height: 16px; margin-left: -26px; background: rgba(246, 240, 224, .82); transform: rotate(-1.5deg); }
+.note small { display: block; color: inherit; opacity: .8; font-weight: 600; }
+.note b { display: block; margin-top: 3px; overflow: hidden; font: 700 18px/21px "Kalam", var(--ui); overflow-wrap: anywhere; }
+.note button { position: absolute; z-index: 2; top: 0; left: 0; width: 100%; height: 100%; }
+.more { position: absolute; z-index: 3; right: 0; top: 0; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 16px; background: #282934; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); font-weight: 600; font-size: 13px; text-align: center; }
+
+/* Inbox */
+.card-inbox { display: flex; flex-direction: column; }
+.inbox-head { display: flex; align-items: center; flex: none; height: 44px; padding: 2px 16px 0; }
+.inbox-head svg { width: 18px; height: 18px; margin-right: 8px; color: #ff9d95; }
+.inbox-head em { margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: #ff9d95; color: #43110d; font: 600 12px/18px var(--numbers); }
+.hint { padding: 2px 16px; color: var(--ink-2); font-size: 14px; }
+.mails { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+.mails::-webkit-scrollbar { display: none; }
+.mails button { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-column-gap: 10px; column-gap: 10px; width: 100%; min-height: 48px; padding: 5px 16px 6px 26px; align-content: center; }
+.mails button:active { background: var(--raised); }
+.mails button + button:before { content: ""; position: absolute; left: 26px; right: 0; top: 0; border-top: 1px solid var(--line); }
+.mails b, .mails span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mails b { font-size: 14px; font-weight: 400; }
+.mails span { grid-column: 1 / -1; font-size: 13px; color: var(--ink-2); }
+.mails small { align-self: center; font-variant-numeric: tabular-nums; }
+.mails .unread b { font-weight: 650; }
+.mails .unread span { color: var(--ink); }
+.mails .unread:after { content: ""; position: absolute; left: 11px; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+/* Weather */
+.weather { display: flex; flex-direction: column; justify-content: center; width: 100%; height: 100%; padding: 8px 14px; }
+.weather-now { display: flex; align-items: center; min-width: 0; }
+.weather-now > svg:first-child { width: 34px; height: 34px; color: var(--sun); }
+.weather-now strong { margin-left: 10px; font: 600 34px/1 var(--numbers); }
+.weather-now > div { min-width: 0; margin-left: 12px; }
+.weather-now b, .weather-now span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.weather-now span { font-size: 13px; color: var(--ink-2); }
+.weather-now .pin { margin-left: auto; color: var(--ink-2); }
+.hours { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.hours div { display: grid; justify-items: center; grid-gap: 2px; gap: 2px; min-width: 34px; }
+.hours svg { width: 18px; height: 18px; color: var(--sun); }
+.hours b { font: 600 14px var(--numbers); }
+[data-w=s] .weather-now strong { font-size: 28px; margin-left: 8px; }
+[data-w=s] .weather-now > div { margin-left: 8px; }
+[data-h=l] .weather-now strong { font-size: 46px; }
+[data-h=l] .weather-now > svg:first-child { width: 46px; height: 46px; }
+[data-h=l] .hours { margin-top: 16px; padding-top: 14px; }
+
+/* System */
+.meters { display: flex; flex-direction: column; justify-content: space-evenly; height: 100%; padding: 8px 16px; }
+.meters > div { display: flex; align-items: center; }
+.meters label { display: flex; align-items: center; width: 40px; flex: none; font-size: 13px; color: var(--ink-2); }
+.meters label svg { width: 13px; height: 13px; margin-left: 4px; color: var(--alert); }
+.meters .busy label { width: 56px; }
+.meter { flex: 1; min-width: 0; height: 8px; border-radius: 4px; background: rgba(69, 224, 176, .2); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width .5s; }
+.busy .meter { background: rgba(255, 159, 90, .22); }
+.busy .meter i { background: var(--alert); }
+.meters strong { width: 50px; flex: none; text-align: right; font: 600 17px var(--numbers); font-variant-numeric: tabular-nums; }
+.meters strong small { margin-left: 1px; }
+[data-h=s] .meters { flex-direction: row; justify-content: space-between; align-items: center; padding: 6px 14px; }
+[data-h=s] .meters > div { display: block; flex: 1; text-align: center; }
+[data-h=s] .meters label { width: auto; justify-content: center; font-size: 11px; }
+[data-h=s] .meters strong { display: block; width: auto; text-align: center; }
+[data-h=s] .meter { display: none; }
+[data-h=l] .meters strong { font-size: 22px; width: 62px; }
+[data-h=l] .meter { height: 12px; border-radius: 6px; }
+
+/* Focus: the whole card drains as time passes. */
+.timer { position: relative; display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 0 14px 0 18px; }
+.timer-fill { position: absolute; top: 0; left: 0; height: 100%; background: rgba(185, 162, 255, .13); transition: width .3s linear; }
+.timer.running .timer-fill { background: rgba(69, 224, 176, .24); box-shadow: 2px 0 0 var(--accent); }
+.timer-time { position: relative; display: block; flex: none; }
+.timer-time small { display: block; font-weight: 600; font-size: 13px; }
+.timer-time strong { display: block; font: 600 44px/1.05 var(--numbers); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.timer.running small { color: var(--accent); }
+.timer.over small { color: var(--sun); }
+.timer-actions { position: relative; display: flex; flex: none; }
+.timer-actions .icon:first-child { background: var(--raised); margin-right: 8px; }
+[data-h=s] .timer-time strong { font-size: 30px; }
+[data-h=s] .timer-time small { font-size: 11px; line-height: 1; }
+[data-h=l][data-w=l] .timer-time strong { font-size: 64px; }
+[data-w=m] .timer { padding: 0 10px 0 14px; }
+[data-w=m] .timer-time strong { font-size: 34px; }
+[data-w=s] .timer { padding: 0 8px 0 12px; }
+[data-w=s] .timer-time strong { font-size: 25px; }
+[data-w=s] .timer-actions .icon:first-child { display: none; }
+[data-w=s]:not([data-h=s]) .timer { flex-direction: column; justify-content: center; padding: 0; text-align: center; }
+[data-w=s]:not([data-h=s]) .timer-time { text-align: center; margin-bottom: 8px; }
+[data-w=s]:not([data-h=s]) .timer-time strong { font-size: 34px; }
+[data-w=s]:not([data-h=s]) .timer-actions .icon:first-child { display: grid; }
+
+/* Clock */
+.clock { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+.clock time { font: 600 64px/1 var(--numbers); font-size: min(calc(var(--w) * .36), calc(var(--h) * .68)); font-variant-numeric: tabular-nums; }
+.clock span { margin-top: 4px; color: rgba(255, 255, 255, .8); }
+.clock b { color: var(--accent); }
+[data-h=s] .clock span { display: none; }
+[data-h=s] .clock time { font-size: min(calc(var(--w) * .36), calc(var(--h) * .9)); }

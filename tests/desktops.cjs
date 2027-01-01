@@ -8,12 +8,10 @@ const assert=require('node:assert/strict')
   const base='http://127.0.0.1:5180'
   const current=async()=>(await (await p.request.get(base+'/api/state')).json()).desktop
   await p.goto(base)
-  await p.getByText('● Connected').waitFor()
-  await p.getByLabel('Open Gmail on PC').waitFor()
-  await p.getByLabel('Open Google Calendar on PC').waitFor()
-  const origin=await current()
-  assert([1,2,3].includes(origin))
-  await p.screenshot({path:'.data/research.png'})
+  await p.locator('main[data-online=true]').waitFor()
+  const {desktop:origin,desktopCount:count}=await (await p.request.get(base+'/api/state')).json()
+  assert(origin>=1)
+  assert.equal(await p.locator('.desktops button').count(),count)
   async function go(n){
     await p.getByLabel('Desktop '+n,{exact:true}).tap()
     await p.locator('.desktops button[aria-pressed=true]').filter({hasText:String(n)}).waitFor()
@@ -22,7 +20,7 @@ const assert=require('node:assert/strict')
     console.log('Desktop confirmed',n)
   }
   try{
-    for(const n of [3,1,2])if(n!==origin)await go(n)
+    for(const n of [count,1])if(n!==await current())await go(n)
   }finally{if(await current()!==origin)await go(origin)}
  }finally{await b.close()}
 })()
