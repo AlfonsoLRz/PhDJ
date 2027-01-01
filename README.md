@@ -7,13 +7,17 @@
 
 It is a web page served by your own PC. The iPad needs no app, and there is no account or cloud service behind it. It works from Safari 13.4, so tablets that no longer get updates are welcome.
 
-- **Apps.** Pin what you use. Tap to bring an open app to the front or to start a closed one.
-- **Desktops, music and volume** in the top bar.
-- **Gmail and Google Calendar**, read-only. Events are sticky notes. Tap a note or a message to open it on the PC.
-- **Tasks.** Write them on the PC and tick them off on the iPad. A ticked task goes away after half an hour, unless you untick it.
-- **Focus timer, weather, clock**, and CPU, GPU and memory use.
-- **Your layout.** Hold a widget and drag it. Pull an edge to resize.
-- **Locks with Windows.** While the PC is locked, the iPad gets no data and its buttons do nothing.
+- 🚀 **Apps.** Pin what you use. Tap to bring an open app to the front or to start a closed one. Overleaf is always one tap away, and so is the regret.
+- 🎚️ **Desktops, music and volume** in the top bar. Drop the bass, not the baseline. It also shows whether the sound comes out of your headphones or your speakers, before the whole lab finds out what you listen to.
+- 📬 **Gmail**, read-only. Tap a message to open it on the PC. See "We regret to inform you" in real time, from the comfort of your own desk.
+- 📌 **Google Calendar**, read-only, as sticky notes. Every meeting that could have been an email, now in three colours.
+- ✅ **Tasks.** Write them on the PC and tick them off on the iPad. A ticked task goes away after half an hour, unless you untick it. That is how long it takes to remember that "final version" was not the final version.
+- 🍅 **Focus timer.** 25 minutes of deep work, or 240 if the deadline is tonight. It can be paused. The deadline cannot.
+- 🌦️ **Weather.** Finally know whether it will pour when you leave after your 12-hour day. Windows in the lab are for people with tenure.
+- 📈 **CPU, GPU and memory use.** Check that your experiment is still running, or that it never was. At least somebody here is working at 100%.
+- 🕐 **Clock.** For telling the time, and for wondering where your thirties went.
+- 🧩 **Your layout.** Hold a widget and drag it. Pull an edge to resize. The only layout you will change today without breaking the references.
+- 🔒 **Locks with Windows.** While the PC is locked, the iPad gets no data and its buttons do nothing. Your secrets are safe, including how many browser tabs you have open.
 
 | Edit by hand | Locked with the PC |
 |---|---|
