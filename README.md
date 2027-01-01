@@ -7,7 +7,7 @@ Windows desktop controller for a landscape iPad. Run from a normal Windows user 
 From the deck folder in PowerShell, run `powershell -NoProfile -File scripts/start.ps1`. Open http://127.0.0.1:5180 in Edge. Leave the console open and use Ctrl+C to stop it. For the initial hidden trial, use `powershell -NoProfile -File scripts/stop-local.ps1`.
 
 - The left rail holds your apps: pinned first, then anything else that is open. Dots mark open windows and the green mark is the active one. Tap to focus an open app or start a closed one. With several windows, pick one from the menu. Hold (or right-click) for its windows, **Open another**, **Pin** and **Unpin**. Windows can deny focus or hide elevated windows.
-- **+** at the bottom of the rail pins Start menu shortcuts, such as Command Prompt. Store-only apps without shortcuts may be missing. Shortcuts that pass arguments to a shared program, such as developer prompts, always start a new window.
+- **+** at the bottom of the rail pins Start menu shortcuts, such as Command Prompt. Store-only apps without shortcuts may be missing. Shortcuts that share one program through arguments, such as developer prompts, always start a new window.
 - The top bar has the time, your Windows desktops, the current media session and the default output volume. Tap the logo for the menu.
 
 ## iPad on home Wi-Fi

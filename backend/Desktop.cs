@@ -98,6 +98,7 @@ class Desktop
     public async Task Init()
     {
         try { media = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync(); } catch { }
+        var links = new List<(string Id, string Target, bool Plain)>();
         dynamic? shell = null;
         try { shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!); } catch { }
         foreach (var folder in new[] { Environment.SpecialFolder.Programs, Environment.SpecialFolder.CommonPrograms })
@@ -107,23 +108,32 @@ class Desktop
                 if (name.Contains("uninstall", StringComparison.OrdinalIgnoreCase)) continue;
                 var id = Key(file);
                 paths[id] = file;
-                Apps.Add(new(id, name, id, Target: Executable(shell, file)));
+                (string? target, bool plain) = ((string?, bool))Executable(shell, file);
+                if (target != null) links.Add((id, target, plain));
+                Apps.Add(new(id, name, id));
             }
         if (shell != null) Marshal.ReleaseComObject(shell);
+        // Several developer prompts all run cmd.exe with arguments, so a window cannot tell them apart.
+        // Link those only when no other shortcut uses the same program.
+        var uses = links.GroupBy(l => l.Target).ToDictionary(g => g.Key, g => g.Count());
+        var linked = links.Where(l => l.Plain || uses[l.Target] == 1).ToDictionary(l => l.Id, l => l.Target);
+        for (int i = 0; i < Apps.Count; i++) Apps[i] = Apps[i] with { Target = linked.GetValueOrDefault(Apps[i].Id) };
         Apps.Sort((a, b) => a.Name.CompareTo(b.Name));
     }
-    // Links a shortcut to its running windows. Shortcuts with arguments share an executable
-    // (several developer prompts all run cmd.exe), so they stay unlinked.
-    static string? Executable(dynamic? shell, string file)
+    /// The program a shortcut starts, and whether it does so without arguments.
+    static (string? Target, bool Plain) Executable(dynamic? shell, string file)
     {
-        if (shell == null) return null;
+        // Explorer's own shortcut has no target path. Its file name is the same in every language.
+        if (Path.GetFileName(file) == "File Explorer.lnk")
+            return (ExeKey(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe")), true);
+        if (shell == null) return (null, false);
         try {
             dynamic shortcut = shell.CreateShortcut(file);
             try {
                 string target = shortcut.TargetPath, arguments = shortcut.Arguments;
-                return arguments.Length == 0 && target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? ExeKey(target) : null;
+                return (target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? ExeKey(target) : null, arguments.Length == 0);
             } finally { Marshal.ReleaseComObject(shortcut); }
-        } catch { return null; }
+        } catch { return (null, false); }
     }
     public byte[]? Image(string id)
     {
