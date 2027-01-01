@@ -21,19 +21,23 @@ It is a web page served by your own PC. The iPad needs no app, and there is no a
 
 Curious about the inside? Read [Cómo funciona](docs/COMO-FUNCIONA.md) (in Spanish).
 
-## Set up a PC
+<a id="set-up-a-pc"></a>
 
-You need Windows 10 version 2004 or later, and about ten minutes.
+## 🔥 Setup: abandon all hope, ye who clone here
 
-1. **Install the tools.** [Git](https://git-scm.com/download/win), the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node.js](https://nodejs.org/) 22.17 or later. Open a new PowerShell window afterwards.
+Dante went through nine circles of hell. He did not have to touch PowerShell, so you get away with seven. Bring Windows 10 version 2004 or later, water, and something to hold on to.
 
-2. **Allow local scripts**, if you never have. This only affects your user:
+<sub>Between us: it takes about ten minutes, and the worst circle is optional. Do not tell anyone.</sub>
+
+1. **Limbo: install the tools.** Here wander the souls who clicked Next without reading. You need [Git](https://git-scm.com/download/win), the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node.js](https://nodejs.org/) 22.17 or later. Open a new PowerShell window afterwards.
+
+2. **The Gatekeeper: allow local scripts.** Windows does not trust you. Frankly, it has a point. Skip this if you have done it before. It only affects your user:
 
    ```powershell
    Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
    ```
 
-3. **Get the code and start it.** The first start builds everything and takes a few minutes.
+3. **Gluttony: get the code and start it.** `npm` will now devour a small part of the internet. The first start builds everything and takes a few minutes. Do not look it in the eye.
 
    ```powershell
    git clone https://github.com/AlfonsoLRz/PhDJ.git
@@ -41,18 +45,20 @@ You need Windows 10 version 2004 or later, and about ten minutes.
    powershell -NoProfile -File scripts/start.ps1
    ```
 
-4. **Open http://127.0.0.1:5180** on the PC. You should see the dashboard with your own apps. Press Ctrl+C in PowerShell to stop it.
+4. **False Hope: open http://127.0.0.1:5180** on the PC. It works, and for a moment you believe it is over. You should see the dashboard with your own apps. Press Ctrl+C in PowerShell to stop it.
 
-5. **Choose how the iPad connects.**
+5. **Heresy: choose how the iPad connects.** Two roads, and each believes the other is wrong.
 
    | | Use it when |
    |---|---|
    | [Wi-Fi](#connect-over-wi-fi) | The PC and the iPad share a Wi-Fi network you trust, such as the one at home |
    | [Tailscale](#connect-over-tailscale) | The PC uses a cable, or the network is shared with other people, such as a university or an office |
 
-6. **Pair the iPad** as explained in [Pair a device](#pair-a-device).
+6. **The Ritual: pair the iPad.** Two devices, two numbers, two minutes. No goats required. See [Pair a device](#pair-a-device).
 
-7. Optional: [start with Windows](#start-with-windows), [add a desktop icon](#desktop-icon) and [connect Google](#connect-gmail-and-google-calendar).
+7. **The Abyss** (optional): [start with Windows](#start-with-windows), [add a desktop icon](#desktop-icon) and, for those who feel nothing any more, [enter the Google Cloud console](#connect-gmail-and-google-calendar).
+
+You made it. The sky looks different now, and there is a tablet under it that changes your music.
 
 Each PC keeps its own pairings, pinned apps and tasks. Nothing is copied from one to another, so repeat these steps on every PC. The iPad also keeps a separate layout for each one.
 
@@ -127,7 +133,7 @@ This puts an icon on the Windows desktop that opens the dashboard in a window of
 
 ### Connect Gmail and Google Calendar
 
-Google asks everyone to register their own application, which is free and takes a few minutes. Every paired device will see senders, subjects and event titles.
+The bottom of hell is not fire. It is the Google Cloud console. Google asks everyone to register their own application, which is free and takes a few minutes. Every paired device will see senders, subjects and event titles.
 
 1. Create a [Google Cloud project](https://console.cloud.google.com/projectcreate). In it, enable the [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com) and the [Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com).
 2. Set up the [Google Auth Platform](https://console.cloud.google.com/auth/overview) with a name and your email. Under **Data Access** add only these scopes:
@@ -193,6 +199,10 @@ The dashboard has to work in Safari 13.4. Avoid container units, `:has()`, `dvh`
 | `node tests/wifi.cjs` | Pairing over Wi-Fi. Adds a test device and removes it |
 | `node tests/focus.cjs`, `tests/desktops.cjs`, `tests/smoke.cjs` | Windows, desktops and launching, on your real session |
 | `node tests/pair.cjs` | Pairing limits. **Removes every paired device**, so start the backend with `DECK_DATA` set to an empty folder and `DECK_HOST=deck.test` |
+
+## Credits
+
+Inspired by [Dockit](https://github.com/santi-molar/dockit) by [santi-molar](https://github.com/santi-molar), which turns an old tablet or phone into a panel for your Windows PC. Go and see it, especially if your old device runs Android.
 
 ## License
 
