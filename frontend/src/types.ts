@@ -9,6 +9,9 @@ export type DeckState = {
   favorites: string[]
   volume: number
   muted: boolean
+  /** Name of the device the sound comes out of, or empty. */
+  output: string
+  headphones: boolean
   playing: boolean
   song: string
   artist: string

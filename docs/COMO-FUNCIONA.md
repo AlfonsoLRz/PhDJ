@@ -60,6 +60,7 @@ Lo demás va a su ritmo. El correo y la agenda se consultan cada minuto, el uso 
 | Escritorios | El registro de Windows dice cuáles hay y cuál está activo |
 | Cambiar de escritorio | Simula Ctrl+Win+flecha, porque Windows no ofrece una función pública para ello |
 | Música | El mismo servicio que usa Windows para sus propios controles multimedia |
+| Volumen y salida de sonido | El dispositivo predeterminado de Windows, que dice su nombre y si cree que son auriculares |
 | CPU y memoria | Dos funciones del núcleo de Windows |
 | GPU | Los contadores de rendimiento. Se muestra el motor más ocupado |
 | Correo y agenda | Las API de Google, con permisos de solo lectura |

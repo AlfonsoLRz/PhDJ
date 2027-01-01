@@ -296,6 +296,22 @@ class Desktop
             await Task.Delay(800,stop);
         }
     }
+    static readonly PropertyKey formFactor = new(new Guid("1da5d803-d492-4edd-8c23-e0c0ffee7f0e"), 0);
+    (string Id, string Name, bool Headphones) output = ("", "", false);
+    /// Where sound comes out now. Windows sometimes mistakes a Bluetooth speaker for headphones, so the name matters more than the flag.
+    void ReadOutput(MMDevice device)
+    {
+        if (device.ID == output.Id) return;
+        string maker = device.DeviceFriendlyName, endpoint = device.FriendlyName;
+        int form = device.Properties.Contains(formFactor) ? Convert.ToInt32(device.Properties[formFactor].Value) : 0;
+        bool headphones = form is 3 or 5;
+        // A sound chip has no name worth showing, and a screen goes by the name of its endpoint.
+        bool chip = new[] { "Realtek", "High Definition Audio", "Conexant", "Synaptics", "Cirrus" }.Any(n => maker.Contains(n, StringComparison.OrdinalIgnoreCase));
+        string name = form == 9 ? endpoint.Split(" (")[0]
+            : chip ? headphones ? "Headphones" : form == 1 ? "PC speakers" : endpoint.Split(" (")[0]
+            : maker.Replace(" Hands-Free", "").Replace(" Stereo", "");
+        output = (device.ID, name, headphones);
+    }
     public Task<object> State(string[] favorites, object tasks)
     {
         int volume = -1;
@@ -305,11 +321,12 @@ class Desktop
             using var device = devices.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
             volume = (int)Math.Round(device.AudioEndpointVolume.MasterVolumeLevelScalar * 100);
             muted = device.AudioEndpointVolume.Mute;
+            ReadOutput(device);
         }
-        catch { }
+        catch { output = ("", "", false); }
         var t=track;
         var desktops = Desktops();
-        return Task.FromResult<object>(new { windows = Windows(), favorites, tasks, volume, muted, t.Playing, t.Song, t.Artist,
+        return Task.FromResult<object>(new { windows = Windows(), favorites, tasks, volume, muted, output = output.Name, headphones = output.Headphones, t.Playing, t.Song, t.Artist,
             artwork = t.Art?.Id, desktop = desktops.Current, desktopCount = desktops.Count });
     }
 }

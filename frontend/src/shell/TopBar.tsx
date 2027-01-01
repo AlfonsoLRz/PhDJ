@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react"
-import { BellOff, Pause, Play, Plus, RotateCcw, SkipBack, SkipForward, Sun, Undo2, Volume1, Volume2, VolumeX } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { BellOff, Headphones, Pause, Play, Plus, RotateCcw, SkipBack, SkipForward, Speaker, Sun, Undo2, Volume1, Volume2, VolumeX } from "lucide-react"
 import type { Act, DeckState } from "../types"
 import { clockTime, useNow } from "../hooks/useNow"
 import { touchTap } from "./press"
@@ -59,24 +59,44 @@ function Volume({ state, online, act }: { state?: DeckState; online: boolean; ac
   const [drag, setDrag] = useState<number>()
   const level = drag ?? state?.volume ?? -1
   const Icon = state?.muted || level <= 0 ? VolumeX : level < 50 ? Volume1 : Volume2
-  const commit = async (value: string) => {
-    await act("volume", "", +value)
+  const rail = useRef<HTMLDivElement>(null)
+  const disabled = !online || level < 0
+  const commit = async (value: number) => {
+    await act("volume", "", value)
     setDrag(undefined)
   }
+  // Safari only drags a slider by its knob, so the whole bar follows the finger here.
+  const at = (e: React.PointerEvent) => {
+    const { left, width } = rail.current!.getBoundingClientRect()
+    return Math.max(0, Math.min(100, Math.round(((e.clientX - left) / width) * 100)))
+  }
+  const held = (e: React.PointerEvent) => e.currentTarget.hasPointerCapture(e.pointerId)
   return (
     <div className={"volume" + (state?.muted ? " muted" : "")}>
       <button className="icon" aria-label="Mute" aria-pressed={!!state?.muted} disabled={!online || level < 0} onClick={() => act("mute")}><Icon /></button>
-      <input
-        type="range"
-        aria-label="Volume"
-        disabled={!online || level < 0}
-        value={Math.max(0, level)}
-        style={{ "--level": Math.max(0, level) + "%" } as React.CSSProperties}
-        onChange={(e) => setDrag(+e.target.value)}
-        onPointerUp={(e) => commit(e.currentTarget.value)}
+      <div
+        className={"slider" + (drag === undefined ? "" : " held")}
+        onPointerDown={(e) => {
+          if (disabled || !e.isPrimary || e.button !== 0) return
+          e.currentTarget.setPointerCapture(e.pointerId)
+          setDrag(at(e))
+        }}
+        onPointerMove={(e) => held(e) && setDrag(at(e))}
+        onPointerUp={(e) => held(e) && commit(at(e))}
         onPointerCancel={() => setDrag(undefined)}
-        onKeyUp={(e) => commit(e.currentTarget.value)}
-      />
+      >
+        {/* Invisible, for the keyboard and screen readers. */}
+        <input type="range" aria-label="Volume" disabled={disabled} value={Math.max(0, level)} onChange={(e) => setDrag(+e.target.value)} onKeyUp={(e) => drag !== undefined && commit(+e.currentTarget.value)} />
+        <div ref={rail} className="slider-rail">
+          <i style={{ width: Math.max(0, level) + "%" }} />
+          <b style={{ left: Math.max(0, level) + "%" }} />
+        </div>
+        {state?.output && (
+          <small className={state.headphones ? "private" : ""} aria-label={"Sound comes out of " + state.output}>
+            {state.headphones ? <Headphones /> : <Speaker />}<span>{state.output}</span>
+          </small>
+        )}
+      </div>
     </div>
   )
 }

@@ -22,7 +22,7 @@ const tasks = ['Answer reviewer 2', 'Render the new point cloud figure', 'Book t
 const defaults = () => ({
   apps,
   state: {
-    desktop: 1, desktopCount: 3, favorites: ['app0', 'app1', 'app2', 'app3', 'app6'], volume: 40, muted: false, playing: true, song: 'Te Perdí', artist: 'Andy Rivera', artwork: null,
+    desktop: 1, desktopCount: 3, favorites: ['app0', 'app1', 'app2', 'app3', 'app6'], volume: 40, muted: false, output: 'Headphones', headphones: true, playing: true, song: 'Te Perdí', artist: 'Andy Rivera', artwork: null,
     tasks: tasks.map((t) => ({ ...t })),
     windows: [win(1, 'Deck.tsx', true), win(2, 'Inbox - Edge'), win(2, 'arXiv - Edge'), win(4, 'Paper.docx')],
   },

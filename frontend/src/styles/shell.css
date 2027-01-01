@@ -38,13 +38,26 @@
 .track b, .track small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .track b { font-size: 14px; }
 .volume { display: flex; align-items: center; flex: 0 1 210px; min-width: 130px; margin-left: 8px; }
-.volume input {
-  --level: 0%;
-  -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 44px; margin: 0; padding: 0; background: none; cursor: pointer; touch-action: none;
+/* The fill and the knob share the rail as reference, so they always meet. */
+.slider { position: relative; flex: 1; min-width: 0; height: 44px; padding: 0 9px; cursor: pointer; touch-action: none; }
+.slider input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.slider-rail { position: relative; top: 13px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .24); }
+.slider-rail i { position: absolute; top: 0; left: 0; height: 100%; border-radius: 2px; background: var(--ink); }
+.slider-rail b { position: absolute; top: -5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .5); transition: transform .12s, opacity .12s; }
+.slider.held i { background: var(--accent); }
+.slider.held b { transform: scale(1.3); }
+.slider input:focus-visible + .slider-rail { outline: 2px solid var(--accent); outline-offset: 8px; }
+/* With a mouse the knob only shows up when needed. */
+@media (hover: hover) and (pointer: fine) {
+  .slider:hover i { background: var(--accent); }
+  .slider:not(:hover):not(.held) input:not(:focus-visible) + .slider-rail b { opacity: 0; }
 }
-.volume input::-webkit-slider-runnable-track { height: 26px; border-radius: 13px; background: linear-gradient(to right, var(--ink) var(--level), var(--raised) var(--level)); }
-.volume input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .45); }
-.volume.muted input { opacity: .4; }
+/* Where the sound comes out: green for headphones, yellow when others can hear it. */
+.slider small { position: absolute; left: 9px; right: 9px; bottom: 3px; display: flex; align-items: center; font-size: 11px; line-height: 15px; color: var(--sun); }
+.slider small.private { color: var(--accent); }
+.slider small svg { width: 12px; height: 12px; margin-right: 5px; }
+.slider small span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.volume.muted .slider { opacity: .4; }
 .flags { display: flex; margin-left: 10px; color: var(--ink-2); }
 .flags svg { width: 17px; height: 17px; margin-left: 6px; }
 .editbar { padding-left: 14px; }

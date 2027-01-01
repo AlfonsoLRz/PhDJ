@@ -141,6 +141,7 @@ A university or company account may need approval from its administrator. To und
 ## Everyday use
 
 - **Apps.** Dots mark open windows, and the green mark is the active one. With several windows you choose from a list. Hold an app, or right-click it, to see its windows, open another, pin or unpin. **+** pins anything from the Start menu. Store apps without a shortcut may be missing.
+- **Sound.** Tap or drag anywhere on the volume bar. Under it is the device the sound comes out of now, in green for headphones and in yellow for anything else. Windows takes some Bluetooth speakers for headphones, so trust the name over the colour.
 - **Layout.** Hold any widget for half a second and keep dragging, or choose **Edit layout** in the menu. Drop it on free space to move it, or on another widget to swap them. Tap a free cell to add a widget. Changes save themselves and **Undo** goes back. Landscape and portrait have separate layouts.
 - **Focus.** Tap the time to choose from 1 to 240 minutes. Pause and resume with the round button. A countdown does not survive reloading the page.
 - **Weather.** Tap the card to choose a city. The search and the coordinates go to [Open-Meteo](https://open-meteo.com/).
@@ -191,3 +192,7 @@ The dashboard has to work in Safari 13.4. Avoid container units, `:has()`, `dvh`
 | `node tests/wifi.cjs` | Pairing over Wi-Fi. Adds a test device and removes it |
 | `node tests/focus.cjs`, `tests/desktops.cjs`, `tests/smoke.cjs` | Windows, desktops and launching, on your real session |
 | `node tests/pair.cjs` | Pairing limits. **Removes every paired device**, so start the backend with `DECK_DATA` set to an empty folder and `DECK_HOST=deck.test` |
+
+## License
+
+[MIT](LICENSE)
