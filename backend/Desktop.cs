@@ -6,7 +6,7 @@ using Microsoft.Win32;
 using NAudio.CoreAudioApi;
 using Windows.Media.Control;
 
-record Tile(string Id, string Name, string Icon, string Title = "", bool Active = false);
+record Tile(string Id, string Name, string Icon, string Title = "", bool Active = false, string? Target = null);
 class Desktop
 {
     delegate bool Callback(nint h, nint p);
@@ -56,7 +56,7 @@ class Desktop
     static async Task<string?> SwitchDesktop(int target)
     {
         var (current, count) = Desktops();
-        if (target < 1 || target > count || target > 3 || !Environment.Is64BitProcess)
+        if (target < 1 || target > count || !Environment.Is64BitProcess)
             return "Desktop unavailable";
         static Input KeyEvent(ushort key, bool up = false) =>
             new() { Type = 1, Data = new() { Key = key, Flags = (up ? 2u : 0u) | (key == 17 ? 0u : 1u) } };
@@ -87,6 +87,8 @@ class Desktop
     [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetWindowText(nint h, StringBuilder s, int n);
     [DllImport("dwmapi")] static extern int DwmGetWindowAttribute(nint h, int a, out int val, int size);
     static string Key(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)))[..24];
+    // Shortcuts and processes can spell the same path with different casing.
+    static string ExeKey(string path) => Key(path.ToLowerInvariant());
     readonly Dictionary<string, string> paths = new();
     readonly Dictionary<string, nint> handles = new();
     public readonly List<Tile> Apps = new();
@@ -96,6 +98,8 @@ class Desktop
     public async Task Init()
     {
         try { media = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync(); } catch { }
+        dynamic? shell = null;
+        try { shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!); } catch { }
         foreach (var folder in new[] { Environment.SpecialFolder.Programs, Environment.SpecialFolder.CommonPrograms })
             foreach (var file in Directory.EnumerateFiles(Environment.GetFolderPath(folder), "*.lnk", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint }))
             {
@@ -103,9 +107,23 @@ class Desktop
                 if (name.Contains("uninstall", StringComparison.OrdinalIgnoreCase)) continue;
                 var id = Key(file);
                 paths[id] = file;
-                Apps.Add(new(id, name, id));
+                Apps.Add(new(id, name, id, Target: Executable(shell, file)));
             }
+        if (shell != null) Marshal.ReleaseComObject(shell);
         Apps.Sort((a, b) => a.Name.CompareTo(b.Name));
+    }
+    // Links a shortcut to its running windows. Shortcuts with arguments share an executable
+    // (several developer prompts all run cmd.exe), so they stay unlinked.
+    static string? Executable(dynamic? shell, string file)
+    {
+        if (shell == null) return null;
+        try {
+            dynamic shortcut = shell.CreateShortcut(file);
+            try {
+                string target = shortcut.TargetPath, arguments = shortcut.Arguments;
+                return arguments.Length == 0 && target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? ExeKey(target) : null;
+            } finally { Marshal.ReleaseComObject(shortcut); }
+        } catch { return null; }
     }
     public byte[]? Image(string id)
     {
@@ -163,7 +181,7 @@ class Desktop
             {
                 using var process = Process.GetProcessById(pid);
                 var path = process.MainModule!.FileName;
-                var icon = Key(path);
+                var icon = ExeKey(path);
                 paths[icon] = path;
                 var id = Key($"{h}/{pid}/{process.StartTime.Ticks}");
                 handles[id] = h;

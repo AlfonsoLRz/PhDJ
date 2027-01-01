@@ -104,7 +104,7 @@ sealed class Research
     }
     static async Task<Mail[]> Inbox(string token,CancellationToken ct){
         const string url="https://gmail.googleapis.com/gmail/v1/users/me/messages";
-        var list=await Get(url+"?labelIds=INBOX&maxResults=3&fields=messages(id)",token,ct);
+        var list=await Get(url+"?labelIds=INBOX&maxResults=8&fields=messages(id)",token,ct);
         if(!list.TryGetProperty("messages",out var items))return [];
         return await Task.WhenAll(items.EnumerateArray().Select(async item=>{
             var msg=await Get(url+"/"+item.GetProperty("id").GetString()+"?format=metadata&metadataHeaders=From&metadataHeaders=Subject&fields=internalDate,labelIds,payload(headers)",token,ct);
@@ -120,7 +120,7 @@ sealed class Research
     }
     static async Task<Event[]> Agenda(string token,CancellationToken ct){
         var now=Uri.EscapeDataString(DateTime.UtcNow.ToString("O"));
-        var result=await Get("https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=3&fields=items(id,htmlLink,summary,start)&timeMin="+now,token,ct);
+        var result=await Get("https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=6&fields=items(id,htmlLink,summary,start)&timeMin="+now,token,ct);
         if(!result.TryGetProperty("items",out var items))return [];
         return items.EnumerateArray().Select(item=>{
             var start=item.GetProperty("start");
