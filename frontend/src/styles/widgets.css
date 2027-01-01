@@ -47,11 +47,22 @@
 .hours div { display: grid; justify-items: center; grid-gap: 2px; gap: 2px; min-width: 34px; }
 .hours svg { width: 18px; height: 18px; color: var(--sun); }
 .hours b { font: 600 14px var(--numbers); }
-[data-w=s] .weather-now strong { font-size: 28px; margin-left: 8px; }
-[data-w=s] .weather-now > div { margin-left: 8px; }
 [data-h=l] .weather-now strong { font-size: 46px; }
 [data-h=l] .weather-now > svg:first-child { width: 46px; height: 46px; }
 [data-h=l] .hours { margin-top: 16px; padding-top: 14px; }
+/* Narrow cards give the city its own line. The icon already tells the condition. */
+[data-w=s] .weather { padding: 6px 12px; }
+[data-w=s] .weather-now { flex-wrap: wrap; }
+[data-w=s] .weather-now > svg:first-child { width: 26px; height: 26px; }
+[data-w=s] .weather-now strong { margin-left: 8px; font-size: 27px; }
+[data-w=s] .weather-now > div { flex: 0 0 100%; margin: 3px 0 0; }
+[data-w=s] .weather-now b { font-size: 14px; line-height: 17px; }
+[data-w=s] .weather-now strong + div span { display: none; }
+[data-w=s] .weather-now .pin { display: none; }
+[data-w=s][data-h=l] .weather-now > svg:first-child { width: 36px; height: 36px; }
+[data-w=s][data-h=l] .weather-now strong { font-size: 38px; }
+[data-w=s][data-h=l] .weather-now strong + div span { display: block; }
+[data-w=s][data-h=m] .hours { margin-top: 7px; padding-top: 6px; }
 
 /* System */
 .meters { display: flex; flex-direction: column; justify-content: space-evenly; height: 100%; padding: 8px 16px; }
