@@ -35,7 +35,7 @@ You need Windows 10 version 2004 or later, and about ten minutes.
 3. **Get the code and start it.** The first start builds everything and takes a few minutes.
 
    ```powershell
-   git clone <address of this repository> djresearch
+   git clone https://github.com/AlfonsoLRz/djresearch.git
    cd djresearch
    powershell -NoProfile -File scripts/start.ps1
    ```
