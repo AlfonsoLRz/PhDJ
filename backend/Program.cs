@@ -24,6 +24,7 @@ if (Environment.GetEnvironmentVariable("DECK_WIFI") is string wifi)
 else builder.WebHost.UseUrls("http://127.0.0.1:5180", "http://127.0.0.1:5182");
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
 builder.Services.AddSignalR();
+builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = TimeSpan.FromSeconds(3));
 var deck = new Controller();
 await deck.Desktop.Init();
 builder.Services.AddSingleton(deck);
@@ -73,6 +74,8 @@ app.MapDelete("/admin/tasks/{id}", (string id) => deck.Tasks.Remove(id) ? Result
 app.MapGet("/api/device", (HttpContext ctx) => new { id=deck.DeviceId(ctx) });
 app.MapPost("/admin/approve", (Pair input) => deck.Approve(input.Code) ? Results.Ok() : Results.BadRequest());
 app.MapPost("/admin/revoke", () => { deck.Revoke(); return Results.Ok(); });
+// The exit code tells autostart.ps1 that this was on purpose, so it does not start it again.
+app.MapPost("/admin/stop", () => { Environment.ExitCode = 86; app.Lifetime.StopApplication(); return Results.Ok(); });
 app.MapGet("/api/research",()=>research.Current);
 app.MapGet("/admin/google",()=>new {configured=research.Configured});
 app.MapPost("/admin/google/connect",async (Research.Client? client,CancellationToken cancel)=>{
@@ -265,6 +268,8 @@ class Channel(Controller deck, IHubContext<Channel> hub, Research research) : Hu
 
         string last = "";
         var key=deck.Enter(ctx);
+        bool onPc=ctx.Connection.LocalPort==5180;
+        int beat=0;
         try
         {
             while (!client.ConnectionAborted.IsCancellationRequested && deck.Allowed(ctx))
@@ -273,6 +278,8 @@ class Channel(Controller deck, IHubContext<Channel> hub, Research research) : Hu
                 var current = JsonSerializer.Serialize(state);
                 if (last != current) await hub.Clients.Client(client.ConnectionId).SendAsync("state", state);
                 last = current;
+                // Cosmetic, so a failure must not end the connection.
+                if (onPc && beat++ % 4 == 0) try { Taskbar.Dress(); } catch { }
                 await Task.Delay(250, client.ConnectionAborted);
             }
         }

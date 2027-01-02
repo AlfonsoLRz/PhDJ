@@ -144,6 +144,17 @@ const stop = () => new Promise((done) => { if (!server || server.exitCode !== nu
     assert.equal((await call('/admin/tasks/' + second.id, { method: 'DELETE', pc: true })).status, 200)
     assert.deepEqual((await call('/api/state', { pc: true })).json().tasks, [])
     console.log('tasks passed')
+
+    // Only the PC can stop it, and it says so with its exit code.
+    assert.equal((await call('/admin/stop', { method: 'POST', cookie })).status, 401)
+    assert.equal((await call('/admin/stop', { method: 'POST', pc: true, origin: 'https://example.com' })).status, 403)
+    const last = await channel(cookie)
+    await last.until((s) => s.tasks, 'a connected device')
+    const ended = new Promise((done) => server.on('exit', done)), from = Date.now()
+    assert.equal((await call('/admin/stop', { method: 'POST', pc: true })).status, 200)
+    assert.equal(await ended, 86)
+    assert(Date.now() - from < 5000, 'stops promptly with a device connected')
+    console.log('stop passed')
   } finally {
     await stop()
     fs.rmSync(data, { recursive: true, force: true })

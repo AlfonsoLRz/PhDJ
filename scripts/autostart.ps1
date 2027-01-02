@@ -75,6 +75,7 @@ function Stop-Deck {
 $child=$null;$mode='';$seen='';$failures=0
 while($true){
     try{
+        if($child -and $child.HasExited -and $child.ExitCode -eq 86){Write-Log 'Stopped from the dashboard';return}
         $want=Get-Mode
         # Act on a change only when it lasts, because Wi-Fi drops for a moment now and then.
         if($child -and !$child.HasExited -and $want -ne $mode -and $want -eq $seen){Write-Log "Network changed to $want";Stop-Deck}
@@ -94,5 +95,5 @@ while($true){
             }
         }elseif(((Get-Date)-$child.StartTime).TotalMinutes -gt 10){$failures=0}
     }catch{Write-Log "$_"}
-    Start-Sleep 8
+    if($child -and !$child.HasExited){$null=$child.WaitForExit(8000)}else{Start-Sleep 8}
 }

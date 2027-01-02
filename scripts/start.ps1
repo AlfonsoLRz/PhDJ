@@ -64,3 +64,5 @@ try{
     $env:DECK_SUBNET=$null
     Pop-Location
 }
+# Stopped from the dashboard.
+if($LASTEXITCODE -eq 86){exit 86}

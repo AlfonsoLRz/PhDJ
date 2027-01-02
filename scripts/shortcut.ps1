@@ -1,4 +1,4 @@
-# Puts a PhDJ icon on the Windows desktop. It opens the dashboard in its own window, without tabs.
+# Puts a PhDJ icon on the Windows desktop. It starts PhDJ if needed and opens the dashboard in its own window.
 #   -Remove  delete the icon
 param([switch]$Remove)
 $ErrorActionPreference='Stop'
@@ -7,15 +7,11 @@ if($Remove){
     if(Test-Path $link){Remove-Item $link}
     Write-Host 'Icon removed.';return
 }
-# Chrome if it is the default browser, so the layout matches the one in its tabs. Otherwise Edge.
-$default=(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice' -ErrorAction SilentlyContinue).ProgId
-$name=if($default -like 'ChromeHTML*'){'chrome.exe'}else{'msedge.exe'}
-$browser='HKCU:','HKLM:' | ForEach-Object {(Get-ItemProperty "$_\Software\Microsoft\Windows\CurrentVersion\App Paths\$name" -ErrorAction SilentlyContinue).'(default)'} | Where-Object {$_} | Select-Object -First 1
-if(!$browser){throw "Could not find $name"}
 $shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut($link)
-$shortcut.TargetPath=$browser.Trim('"')
-$shortcut.Arguments='--app=http://127.0.0.1:5180'
-$shortcut.IconLocation=(Resolve-Path "$PSScriptRoot\phdj.ico").Path
+$shortcut.TargetPath=(Get-Command powershell.exe).Source
+$shortcut.Arguments="-NoProfile -WindowStyle Hidden -File `"$((Resolve-Path "$PSScriptRoot\open.ps1").Path)`""
+$shortcut.WindowStyle=7
+$shortcut.IconLocation=(Resolve-Path "$PSScriptRoot\phdj-desk.ico").Path
 $shortcut.Description='PhDJ dashboard'
 $shortcut.Save()
-Write-Host "Icon created: $link ($name)"
+Write-Host "Icon created: $link"

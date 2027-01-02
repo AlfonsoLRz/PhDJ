@@ -1,9 +1,9 @@
-import { Bell, CalendarDays, Check, Image, LayoutGrid, Sun, TabletSmartphone } from "lucide-react"
+import { Bell, CalendarDays, Check, Image, LayoutGrid, Power, Sun, TabletSmartphone } from "lucide-react"
 import { onPc } from "../types"
 import type { useResearch, useWallpaper } from "../hooks/useResearch"
 import { Popover, Sheet, type Anchor } from "./overlays"
 
-export type Panel = "" | "background" | "google" | "devices" | "pair"
+export type Panel = "" | "background" | "google" | "devices" | "pair" | "stop"
 type Props = {
   anchor: Anchor
   close: () => void
@@ -31,6 +31,7 @@ export function Menu({ anchor, close, canEdit, edit, quiet, toggleQuiet, awake, 
       <button role="menuitem" onClick={go(() => open("background"))}><Image /><span>Background</span></button>
       <button role="menuitem" onClick={go(() => open("google"))}><CalendarDays /><span>Gmail and Calendar</span></button>
       {onPc && <button role="menuitem" onClick={go(() => open("devices"))}><TabletSmartphone /><span>Connected devices</span></button>}
+      {onPc && <button role="menuitem" onClick={go(() => open("stop"))}><Power /><span>Stop PhDJ</span></button>}
       {deviceId && <p>Device ID <code>{deviceId}</code></p>}
     </Popover>
   )

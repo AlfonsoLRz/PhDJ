@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { RotateCcw } from "lucide-react"
 import { Board } from "./board/Board"
 import { useLayout } from "./board/useLayout"
@@ -13,6 +13,7 @@ import { BackgroundSheet, GoogleSheet, Menu, type Panel } from "./shell/Menu"
 import { Sheet, type Anchor } from "./shell/overlays"
 import { LockScreen } from "./shell/LockScreen"
 import { PairScreen, PairSheet } from "./shell/Pairing"
+import { StoppedScreen, StopSheet } from "./shell/Stop"
 import { EditBar, TopBar } from "./shell/TopBar"
 import { widgets } from "./widgets"
 import { Agenda } from "./widgets/Agenda"
@@ -35,7 +36,12 @@ export function Deck() {
   const [menu, setMenu] = useState<Anchor>()
   const [panel, open] = useState<Panel>("")
   const [adding, setAdding] = useState<{ cell?: Cell }>()
+  const [stopped, setStopped] = useState(false)
+  useEffect(() => {
+    if (online) setStopped(false)
+  }, [online])
   const editing = editMode && !board.phone
+  if (stopped && !online) return <StoppedScreen />
   if (needsPairing) return <PairScreen />
 
   const close = () => open("")
@@ -69,6 +75,7 @@ export function Deck() {
       {panel === "google" && <GoogleSheet research={research} close={close} />}
       {panel === "devices" && <Sheet title="Connected devices" close={close}><Devices pair={() => open("pair")} /></Sheet>}
       {panel === "pair" && <PairSheet back={() => open("devices")} close={close} tell={tell} />}
+      {panel === "stop" && <StopSheet close={close} stopped={() => setStopped(true)} />}
       {adding && (
         <Sheet title="Add a widget" close={() => setAdding(undefined)}>
           <div className="list">

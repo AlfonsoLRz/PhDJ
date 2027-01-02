@@ -21,7 +21,7 @@ It is a web page served by your own PC. The iPad needs no app, and there is no a
 |---|---|
 | ![Dragging a widget](docs/edit.png) | ![The lock screen](docs/lock.png) |
 
-Curious about the inside? Read [Cómo funciona](docs/COMO-FUNCIONA.md) (in Spanish).
+Curious about the inside, or worried about your benchmarks? Read [How it works](docs/HOW-IT-WORKS.md).
 
 <a id="set-up-a-pc"></a>
 
@@ -121,7 +121,7 @@ PhDJ then starts hidden when you sign in, and again if it ever stops. This also 
 | `scripts/autostart.ps1 -Trust` | Trust the current Wi-Fi |
 | `scripts/autostart.ps1 -Forget` | Stop trusting it |
 | `scripts/autostart.ps1 -Remove` | Do not start with Windows |
-| `scripts/stop-local.ps1` | Stop until the next sign-in |
+| `scripts/stop-local.ps1` | Stop until the next sign-in, like **Stop PhDJ** in the menu |
 
 Run them with `powershell -NoProfile -File`, as above. Problems are logged in `%LOCALAPPDATA%\Deck\autostart.log` and in `error.log` in this folder.
 
@@ -131,7 +131,9 @@ Run them with `powershell -NoProfile -File`, as above. Problems are logged in `%
 powershell -NoProfile -File scripts/shortcut.ps1
 ```
 
-This puts an icon on the Windows desktop that opens the dashboard in a window of its own, without tabs. Close it whenever you like, the iPad does not depend on it. To keep it at hand, right-click its taskbar button and pin it. `-Remove` deletes the icon.
+This puts an icon on the Windows desktop that starts PhDJ if it is not running and opens the dashboard in a window of its own, without tabs. Close the window whenever you like, the iPad does not depend on it. You can also pin its taskbar button, which does the same as the icon. `-Remove` deletes the icon.
+
+To turn PhDJ off, tap the logo on the PC and choose **Stop PhDJ**. It stays off until you open the icon again or, if it starts with Windows, until the next sign-in.
 
 ### Connect Gmail and Google Calendar
 
@@ -157,7 +159,7 @@ A university or company account may need approval from its administrator. To und
 - **Focus.** Tap the time to choose from 1 to 240 minutes. Pause and resume with the round button. A countdown does not survive reloading the page.
 - **Weather.** Tap the card to choose a city. The search and the coordinates go to [Open-Meteo](https://open-meteo.com/).
 - **System.** Orange means 90% or more. A dash means Windows gives no reading.
-- **Menu.** Tap the logo for mail banners, background, Google and devices.
+- **Menu.** Tap the logo for mail banners, background, Google and devices. On the PC it also has **Stop PhDJ**.
 - After an upgrade, tap **Update PhDJ** when it appears.
 
 ## Security
@@ -194,12 +196,13 @@ The dashboard has to work in Safari 13.4. Avoid container units, `:has()`, `dvh`
 | `node tests/research.cjs` | Mail banners, weather, background and pairing screens |
 | `node tests/tasks.cjs` | Task list |
 | `node tests/lock.cjs` | Lock screen |
+| `node tests/stop.cjs` | Stopping from the menu |
 
 **Tests with the real backend.**
 
 | Command | Checks |
 |---|---|
-| `node tests/companion.cjs` | Pairing, Windows lock and tasks, on a throwaway data folder. Stop PhDJ first |
+| `node tests/companion.cjs` | Pairing, Windows lock, tasks and stopping, on a throwaway data folder. Stop PhDJ first |
 | `node tests/wifi.cjs` | Pairing over Wi-Fi. Adds a test device and removes it |
 | `node tests/focus.cjs`, `tests/desktops.cjs`, `tests/smoke.cjs` | Windows, desktops and launching, on your real session |
 | `node tests/pair.cjs` | Pairing limits. **Removes every paired device**, so start the backend with `DECK_DATA` set to an empty folder and `DECK_HOST=deck.test` |

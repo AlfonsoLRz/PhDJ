@@ -51,6 +51,7 @@ async function open({ browser = 'msedge', width = 1024, height = 690, data = {},
     if (url.protocol === 'blob:' || url.protocol === 'data:') return route.continue()
     if (url.hostname === 'api.open-meteo.com' && world.forecast) return json(world.forecast)
     if (url.hostname !== 'deck.test') return route.abort()
+    if (world.stopped && /^\/(api|hub)/.test(url.pathname)) return route.abort()
     if (world.locked && url.pathname.startsWith('/api/')) return route.fulfill({ status: 423 })
     if (url.pathname === '/api/apps') return offline ? route.abort() : json(world.apps)
     if (url.pathname === '/hub/deck/negotiate') return json({ connectionId: 'x', negotiateVersion: 0, availableTransports: [{ transport: 'WebSockets', transferFormats: ['Text'] }] })
@@ -66,6 +67,12 @@ async function open({ browser = 'msedge', width = 1024, height = 690, data = {},
       const list = world.state.tasks
       await route.fulfill({ status: 200 })
       return world.push({ tasks: id ? list.filter((t) => t.id !== id) : [...list, { id: 'task' + Date.now(), text: request.postDataJSON().text, left: null }] })
+    }
+    if (url.pathname === '/admin/stop') {
+      await route.fulfill({ status: 200 })
+      world.stopped = true
+      for (const ws of sockets) ws.close()
+      return
     }
     if (url.pathname.startsWith('/api/icons/')) {
       const icon = world.icon?.(url.pathname.split('/').pop())
